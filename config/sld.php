@@ -19,5 +19,10 @@ return [
     // scheduler also works through queued jobs (AI drafting, archives, PDFs) and then stops.
     'queue_via_scheduler' => (bool) env('QUEUE_VIA_SCHEDULER', false),
 
+    // No cron at all (Plesk without a scheduled task): after each page is sent, send waiting emails and run due
+    // scheduled tasks in the same PHP process (App\Support\WorkAfterResponse). Defaults to on where the queue runs
+    // through the scheduler, so a Plesk install works with or without the cron task.
+    'work_after_response' => (bool) env('WORK_AFTER_RESPONSE', env('QUEUE_VIA_SCHEDULER', false)),
+
     'python' => env('PYTHON_PATH', is_file(base_path('tools/pptx/.venv/bin/python')) ? base_path('tools/pptx/.venv/bin/python') : 'python3'),
 ];

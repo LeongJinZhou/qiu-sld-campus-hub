@@ -7,6 +7,8 @@ use App\Models\CamsysSyncRun;
 use App\Services\Camsys\CamsysSync;
 use App\Services\Directory\DirectoryClient;
 use App\Services\Directory\DirectoryImport;
+use App\Services\AuditLogger;
+use App\Services\System\DatabaseUpdate;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -15,15 +17,15 @@ use Inertia\Response;
 
 class SyncController extends Controller
 {
-    private const MIGRATE = 'The database update has not been run on this server. Run php artisan migrate --force, then try again.';
+    private const MIGRATE = 'The database is not up to date yet. Press Update database at the top of this page, then try again.';
 
-    public function index(DirectoryClient $directory, CamsysSync $camsys): Response
+    public function index(DirectoryClient $directory, CamsysSync $camsys, DatabaseUpdate $database): Response
     {
         return Inertia::render('Admin/Sync/Index', [
             'directoryReady' => $directory->configured(),
             'camsysReady' => $camsys->configured(),
-            // The directory columns come with a database update; until `migrate` runs, the import cannot save.
-            'needsMigration' => ! Schema::hasColumn('students', 'hub_id') || ! Schema::hasColumn('camsys_sync_runs', 'source'),
+            // New code can bring database changes (e.g. the directory columns); until they are applied, saving fails.
+            'pendingUpdates' => count($database->pending()),
             'runs' => CamsysSyncRun::latest('id')->limit(50)->get()->map(fn (CamsysSyncRun $r) => [
                 ...$r->only('id', 'trigger', 'records_seen', 'upserted'),
                 'source' => $r->source ?? 'camsys',
@@ -49,6 +51,18 @@ class SyncController extends Controller
         $sync->recomputeYearGroups();
 
         return back()->with($run->error ? 'error' : 'success', $run->error ?? "Synced {$run->upserted} of {$run->records_seen} students.");
+    }
+
+    /** One button instead of `php artisan migrate --force`: adds the new tables and columns. Audited. */
+    public function updateDatabase(DatabaseUpdate $database, AuditLogger $audit): RedirectResponse
+    {
+        $result = $database->run();
+        $audit->log('database.update', null, $result);
+
+        return back()->with(
+            $result['ok'] ? 'success' : 'error',
+            $result['ok'] ? "Database updated ({$result['count']} change(s)). Everything is ready." : 'The database update failed. The details are in the server log (storage/logs).',
+        );
     }
 
     public function directory(Request $request, DirectoryImport $import): RedirectResponse

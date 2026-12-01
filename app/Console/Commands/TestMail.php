@@ -25,7 +25,7 @@ class TestMail extends Command
         $status = $health->status();
         $this->line("Waiting in the queue: {$status['waiting']}. Failed: {$status['failed']}.");
         if ($status['stuck']) {
-            $this->warn('Emails have waited over 5 minutes: the schedule:run cron is not running (see docs/DEPLOY_PLESK.md).');
+            $this->warn('Emails have waited over 5 minutes. With WORK_AFTER_RESPONSE (or QUEUE_VIA_SCHEDULER) on they go out after each page visit; check storage/logs.');
         }
 
         return $result['ok'] ? self::SUCCESS : self::FAILURE;

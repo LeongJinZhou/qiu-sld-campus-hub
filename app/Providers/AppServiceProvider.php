@@ -9,6 +9,7 @@ use App\Services\Events\EventApprovalActions;
 use App\Services\Finance\WithdrawalProgress;
 use App\Services\Meetings\Meetings;
 use App\Support\SafeValueBinder;
+use App\Support\WorkAfterResponse;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
@@ -37,6 +38,9 @@ class AppServiceProvider extends ServiceProvider
         // Global roles (student, staff, admin, superadmin) live under the system team; club/event
         // scoping is handled by role_assignments.
         app(PermissionRegistrar::class)->setPermissionsTeamId(0);
+
+        // No cron on the host: emails and scheduled tasks run after each response instead.
+        WorkAfterResponse::register($this->app);
 
         Event::listen(DocumentApproved::class, [EventApprovalActions::class, 'handle']);
         Event::listen(DocumentApproved::class, [Meetings::class, 'handleApproved']);
