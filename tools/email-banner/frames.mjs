@@ -1,5 +1,5 @@
-// Renders the email banner frames as PNGs, then assemble.php joins them into public/email/banner.gif.
-// Usage: node tools/email-banner/frames.mjs <empty-folder>  then  php tools/email-banner/assemble.php <folder> public/email/banner.gif
+// Renders the email banner frames as PNGs, then assemble.php joins them into public/brand/email-banner.gif.
+// Usage: node tools/email-banner/frames.mjs <empty-folder>  then  php tools/email-banner/assemble.php <folder> public/brand/email-banner.gif
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';

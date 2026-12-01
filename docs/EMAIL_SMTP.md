@@ -77,7 +77,7 @@ seconds (`MAIL_TIMEOUT`) before the app hands over to Gmail.
 ## What every email shows
 
 The subject starts with what the email is (`[Approval needed]`, `[Payment due]`, `[Returned]`, `[Approved]`,
-`[Reminder]`, `[Event]`, `[Club post]`, ...). Inside: a moving Campus Hub banner (`public/email/banner.gif`, an animated
+`[Reminder]`, `[Event]`, `[Club post]`, ...). Inside: a moving Campus Hub banner (`public/brand/email-banner.gif`, an animated
 GIF so it moves in Gmail and Outlook; rebuilt with `tools/email-banner/`), a coloured label (red = act now, amber =
 soon, green = done, blue = news), the message, a **What to do** line and one button to the action. The kinds are
 decided in `app/Notifications/BrandedEmail.php`.

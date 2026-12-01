@@ -8,6 +8,10 @@ the annotated tag `vX.Y.Z` and the branch `release/vX.Y.Z` (`GITHUB_RELEASE=1` a
 ## Unreleased (2026-12-01)
 
 ### Fixed
+- **"You have an unfinished item" email linked to `/campus-hub/campus-hub/...` (404)** when an older copy of the page
+  sent its full address: the server now removes the doubled folder before building the link.
+- **"banner.gif" showed as an attachment in Gmail's inbox:** the banner is loaded from the site again, now from
+  `public/brand/email-banner.gif` (the `public/email/` folder never reached the Plesk server).
 - **Email banner missing** (the image was not on the server): the banner now travels inside every email (embedded
   image), so it shows without a download.
 - **Black page (e.g. Calendar) in one browser while the server was fine:** the offline helper (`public/sw.js`) could keep

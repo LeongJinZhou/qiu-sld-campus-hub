@@ -31,7 +31,7 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 860 }], ['ph
     await preview.goto(`${base}/admin/email/preview/approval`, { waitUntil: 'networkidle' });
     if (!(await preview.getByText('Approval needed').count())) failures.push(`${label}: sample email has no label`);
     if (!(await preview.getByText('What to do:').count())) failures.push(`${label}: sample email has no "What to do" line`);
-    const banner = await preview.locator('img[src*="email/banner.gif"]').evaluate((img) => img.complete && img.naturalWidth > 0).catch(() => false);
+    const banner = await preview.locator('img[src*="brand/email-banner.gif"]').evaluate((img) => img.complete && img.naturalWidth > 0).catch(() => false);
     if (!banner) failures.push(`${label}: banner image did not load`);
     if (shots) await preview.screenshot({ path: `${shots}/email-sample-${label}.png`, fullPage: true });
     await ctx.close();
