@@ -29,7 +29,7 @@ const SAMPLES = [
 /** One sentence on the state of email, worst problem first. */
 function verdict(s: Status): { tone: 'success' | 'warning' | 'danger'; text: string } {
     if (!s.sends) return { tone: 'danger', text: 'Email is switched off on this server (MAIL_MAILER is "' + s.mailer + '"). Nobody receives emails.' };
-    if (s.stuck) return { tone: 'danger', text: 'Emails are waiting and not going out: the schedule:run cron job is not running on the server.' };
+    if (s.stuck) return { tone: 'danger', text: 'Emails have waited over 5 minutes. They go out after each page visit; if they still wait, the details are in the server log (storage/logs).' };
     if (s.failed > 0) return { tone: 'warning', text: `${s.failed} email(s) failed. Send yourself a test email to see why, fix it, then send them again.` };
     if (!s.gmailReady && s.mailer === 'failover') return { tone: 'warning', text: 'No Gmail backup is set. If the Haraka mail server stops, emails wait until it is back.' };
     return { tone: 'success', text: 'Email is set up. Send yourself a test email to be sure it arrives.' };

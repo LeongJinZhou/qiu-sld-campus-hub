@@ -101,9 +101,18 @@ Without SSH, the same commands can be run once each as a Plesk **Scheduled Task 
 
 Make sure `storage/` and `bootstrap/cache/` are writable by the site's system user (Plesk default).
 
-## 5. Scheduler (required)
+## 5. Scheduler (optional)
 
-Plesk → **Scheduled Tasks → Add Task** → *Run a command*, **every minute** (`* * * * *`):
+**No cron needed.** With `QUEUE_VIA_SCHEDULER=true` (the packaged default) or `WORK_AFTER_RESPONSE=true`, the app
+sends waiting emails and runs the due scheduled tasks after each page visit, once the page has gone to the visitor
+(PHP-FPM; other PHP setups send one email per visit). A daily task runs at the first visit after its time.
+
+**No terminal needed after an upload either.** Cached settings and routes older than the uploaded files (or than an
+edited `.env`) are dropped automatically, and **SLD Admin → Student records sync** shows **Update database** when the
+new version brings database changes (the same as `php artisan migrate --force`).
+
+A cron task is still the most punctual option. If you want one: Plesk → **Scheduled Tasks → Add Task** → *Run a
+command*, **every minute** (`* * * * *`):
 
 ```text
 cd /var/www/vhosts/your-domain/sld && /opt/plesk/php/8.4/bin/php artisan schedule:run >> /dev/null 2>&1

@@ -29,21 +29,29 @@ interface Props {
     runs: Run[];
     directoryReady: boolean;
     camsysReady: boolean;
-    needsMigration: boolean;
+    pendingUpdates: number;
 }
 
-export default function Index({ runs, directoryReady, camsysReady, needsMigration }: Props) {
+export default function Index({ runs, directoryReady, camsysReady, pendingUpdates }: Props) {
     const camsys = useForm({});
     const directory = useForm({});
-    const busy = camsys.processing || directory.processing;
+    const database = useForm({});
+    const busy = camsys.processing || directory.processing || database.processing;
+    const needsMigration = pendingUpdates > 0;
     return (
         <PortalLayout title="Student records sync">
             <Head title="Student records sync" />
             <div className="grid gap-4">
                 {needsMigration && (
-                    <p role="alert" className="rounded-card border border-danger/30 bg-danger/5 p-4 text-sm text-ink">
-                        The database update has not been run on this server, so the directory cannot be saved. Run <code className="font-mono">php artisan migrate --force</code>, then reload this page.
-                    </p>
+                    <section role="alert" className="grid gap-3 rounded-card border border-danger/30 bg-danger/5 p-4 sm:grid-cols-[1fr_auto] sm:items-center">
+                        <p className="text-sm text-ink">
+                            The new version needs {pendingUpdates} database update{pendingUpdates === 1 ? '' : 's'}. Until then the directory cannot be saved. Press the button once; it is the same as running
+                            php artisan migrate.
+                        </p>
+                        <Button loading={database.processing} disabled={busy} onClick={() => database.post(url('/admin/sync/update-database'), { preserveScroll: true })}>
+                            Update database
+                        </Button>
+                    </section>
                 )}
                 <section className="grid gap-3 rounded-card border border-line bg-surface p-4 shadow-card sm:grid-cols-[1fr_auto] sm:items-center">
                     <div className="grid gap-1 text-sm text-ink-muted">

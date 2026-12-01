@@ -86,6 +86,8 @@ SESSION_SECURE_COOKIE=true
 CACHE_STORE=database
 QUEUE_CONNECTION=database
 QUEUE_VIA_SCHEDULER=true
+# No cron needed: emails and scheduled tasks run after each page visit (defaults to on with the line above).
+WORK_AFTER_RESPONSE=true
 FILESYSTEM_DISK=local
 
 # Every notification is emailed. Haraka (if running, docs/EMAIL_SMTP.md) relays through Gmail; if Haraka is not

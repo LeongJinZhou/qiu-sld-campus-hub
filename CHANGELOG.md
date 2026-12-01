@@ -8,6 +8,10 @@ the annotated tag `vX.Y.Z` and the branch `release/vX.Y.Z` (`GITHUB_RELEASE=1` a
 ## Unreleased (2026-12-01)
 
 ### Added
+- **Runs without cron or a terminal (Plesk).** After each page visit the app sends waiting emails and runs due
+  scheduled tasks (`schedule:catch-up`; on with `QUEUE_VIA_SCHEDULER=true` or `WORK_AFTER_RESPONSE=true`). Cached
+  config and routes older than the uploaded files or `.env` are dropped automatically. **Update database** on SLD
+  Admin → Student records sync applies waiting migrations with one press (Super Admin, audited, 3 a minute).
 - **SLD Admin → Email** (Super Admin): one-line email status, waiting and failed counts, **Send me a test email** (own
   address only, 3 a minute, audited), **Send failed emails again**, sample emails. `php artisan mail:test <address>`
   does the same from the server. Errors are shown in plain words; the full error stays in the server log.

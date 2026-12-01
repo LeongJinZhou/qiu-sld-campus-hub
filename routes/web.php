@@ -339,6 +339,7 @@ Route::middleware('auth')->group(function () {
             Route::get('sync', [Admin\SyncController::class, 'index'])->name('sync.index');
             Route::post('sync', [Admin\SyncController::class, 'store'])->name('sync.store');
             // The hub allows 60 reads an hour per link; a few presses a minute is plenty.
+            Route::post('sync/update-database', [Admin\SyncController::class, 'updateDatabase'])->middleware('throttle:3,1')->name('sync.update-database');
             Route::post('sync/directory', [Admin\SyncController::class, 'directory'])->middleware('throttle:3,1')->name('sync.directory');
             Route::get('email', [Admin\EmailController::class, 'index'])->name('email.index');
             Route::get('email/preview/{sample}', [Admin\EmailController::class, 'preview'])->name('email.preview');
