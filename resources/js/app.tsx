@@ -1,5 +1,6 @@
 import '../css/app.css';
 
+import PageErrorBoundary from '@/Components/PageErrorBoundary';
 import { installMotion } from '@/lib/motion';
 import { url } from '@/lib/url';
 import { createInertiaApp, router } from '@inertiajs/react';
@@ -13,10 +14,28 @@ createInertiaApp({
     resolve: async (name) => {
         const page = pages[`./Pages/${name}.tsx`];
         if (!page) throw new Error(`Page not found: ${name}`);
-        return (await page()).default;
+        try {
+            const loaded = (await page()).default;
+            sessionStorage.removeItem('page-reloaded');
+            return loaded;
+        } catch (error) {
+            // The page's code did not download: reload once for the latest copy, else show why (never a black screen).
+            if (!sessionStorage.getItem('page-reloaded')) {
+                sessionStorage.setItem('page-reloaded', '1');
+                window.location.reload();
+            }
+            const Failed: ComponentType = () => {
+                throw error instanceof Error ? error : new Error(String(error));
+            };
+            return Failed;
+        }
     },
     setup({ el, App, props }) {
-        createRoot(el).render(<App {...props} />);
+        createRoot(el).render(
+            <PageErrorBoundary>
+                <App {...props} />
+            </PageErrorBoundary>,
+        );
         installMotion();
     },
     progress: { color: '#E01CEB' },

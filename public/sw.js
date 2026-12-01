@@ -2,7 +2,9 @@
 // personal data is ever cached; built assets (hashed file names) and the brand icons are cached for speed.
 // Every path is taken from the worker's own scope, so it works at a domain root and in a subfolder (/campus-hub/).
 const BASE = new URL(self.registration.scope).pathname; // '/' or '/campus-hub/'
-const CACHE = `campus-hub-v3:${BASE}`;
+// v4: earlier workers could keep an error page saved under a script's name (black screen on that page for good);
+// the new name drops every old copy.
+const CACHE = `campus-hub-v4:${BASE}`;
 const OFFLINE = `${BASE}offline.html`;
 const SHELL = [OFFLINE, `${BASE}icons/icon-192.png`, `${BASE}manifest.webmanifest`];
 const CACHED = [`${BASE}build/`, `${BASE}icons/`, `${BASE}brand/`];
@@ -40,7 +42,11 @@ self.addEventListener('fetch', (event) => {
                 (hit) =>
                     hit ??
                     fetch(request).then((response) => {
-                        if (response.ok) caches.open(CACHE).then((cache) => cache.put(request, response.clone()));
+                        // Only real files: never a redirect, a login page or a host error page served instead.
+                        const type = response.headers.get('content-type') ?? '';
+                        if (response.ok && !response.redirected && !type.startsWith('text/html')) {
+                            caches.open(CACHE).then((cache) => cache.put(request, response.clone()));
+                        }
                         return response;
                     }),
             ),
