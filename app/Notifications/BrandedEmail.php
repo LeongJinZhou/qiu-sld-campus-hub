@@ -40,7 +40,7 @@ final class BrandedEmail
             'pillInk' => $pillInk,
             'accent' => $accent,
             'urgent' => $tone === 'act',
-            'bannerUrl' => url('email/banner.gif'),
+            'bannerUrl' => url('brand/email-banner.gif'),
             'notificationsUrl' => url('/notifications'),
             'settingsUrl' => url('/notifications?settings=1'),
             'mutable' => $category !== null,

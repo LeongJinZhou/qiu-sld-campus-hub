@@ -104,12 +104,19 @@ class NotificationController extends Controller
     public function leftHalfway(Request $request): \Illuminate\Http\Response
     {
         $data = $request->validate(['title' => ['required', 'string', 'max:150'], 'path' => ['required', 'string', 'max:300', 'starts_with:/']]);
-        $key = "left:{$request->user()->id}:".sha1($data['path']);
+        // url() adds the folder (/campus-hub) itself; a page that sent its full address (an older copy of the app)
+        // would otherwise get /campus-hub/campus-hub/... and a 404 link in the email.
+        $path = $data['path'];
+        $base = $request->getBaseUrl();
+        while ($base !== '' && ($path === $base || str_starts_with($path, $base.'/'))) {
+            $path = substr($path, strlen($base)) ?: '/';
+        }
+        $key = "left:{$request->user()->id}:".sha1($path);
         if (cache()->add($key, true, now()->addMinutes(30))) {
             $request->user()->notify(new DocumentNotification(
                 'You have an unfinished item',
                 "{$data['title']} is not finished yet. Tap to continue where you left off.",
-                url($data['path']),
+                url($path),
             ));
         }
 
