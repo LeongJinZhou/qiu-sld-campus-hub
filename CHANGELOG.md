@@ -8,6 +8,17 @@ the annotated tag `vX.Y.Z` and the branch `release/vX.Y.Z` (`GITHUB_RELEASE=1` a
 ## Unreleased (2026-12-01)
 
 ### Fixed
+- **Email banner missing** (the image was not on the server): the banner now travels inside every email (embedded
+  image), so it shows without a download.
+- **Black page (e.g. Calendar) in one browser while the server was fine:** the offline helper (`public/sw.js`) could keep
+  an error page saved under a script's name. It now saves only real files, and the new cache version drops every old
+  copy. A page that still crashes shows "This page hit a problem" with the reason and Reload, never a black screen; a
+  page whose code failed to download reloads itself once.
+
+### Changed
+- The official QIU logo replaces the "QIU" text mark in the app, the app icons, the favicon and the email banner.
+
+### Fixed (earlier today)
 - **Directory import failed on the whole list** when the database refused one row. Each row now saves on its own;
   refused rows are left out and the message says how many and why (by column, never names or emails). Everyone with an
   email comes in: a missing student ID gets `HUB-<id>`, a missing entry year this year (year group left empty).

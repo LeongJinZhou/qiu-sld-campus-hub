@@ -1,8 +1,16 @@
-/** The QIU Campus Hub wordmark: the red QIU mark and the product name, as in the QIU Industry Day app. */
+import { url } from '@/lib/url';
+
+/** The QIU Campus Hub wordmark: the official red QIU logo and the product name. */
 export default function Brand({ tag, compact = false }: { tag?: string; compact?: boolean }) {
     return (
         <span className="flex items-center gap-2.5 whitespace-nowrap">
-            <span className="grid size-9 shrink-0 place-items-center rounded-[0.6rem] bg-primary text-[0.7rem] font-extrabold tracking-tight text-white shadow-[0_0.4rem_1rem_color-mix(in_srgb,var(--color-primary)_25%,transparent)]">QIU</span>
+            <img
+                src={url('/brand/qiu-logo.png')}
+                alt="QIU"
+                width={36}
+                height={36}
+                className="size-9 shrink-0 rounded-[0.6rem] shadow-[0_0.4rem_1rem_color-mix(in_srgb,var(--color-primary)_25%,transparent)]"
+            />
             {!compact && (
                 <span className="text-[1.1rem] font-extrabold tracking-[-0.03em] text-ink">
                     Campus <span className="text-primary">Hub</span>

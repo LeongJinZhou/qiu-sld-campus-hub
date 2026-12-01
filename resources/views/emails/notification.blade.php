@@ -44,7 +44,9 @@
               <tr>
                 {{-- Animated banner (a GIF, so it moves in Gmail and Outlook too); red with readable alt text while images are off. --}}
                 <td class="hero" bgcolor="#d12a32" style="background:#d12a32;background-image:linear-gradient(120deg,#b21f27,#d12a32);border-radius:20px 20px 0 0;line-height:0;font-size:0;">
-                  <img src="{{ $bannerUrl }}" width="600" height="100" alt="QIU Campus Hub · Student Life Division" style="display:block;width:100%;max-width:600px;height:auto;border:0;border-radius:20px 20px 0 0;font:800 18px/100px -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#ffffff;text-align:center;">
+                  {{-- Sent inside the email (no download from the server, shows without "display images"); the preview page uses the URL. --}}
+                  @php($bannerFile = public_path('email/banner.gif'))
+                  <img src="{{ isset($message) && is_file($bannerFile) ? $message->embed($bannerFile) : $bannerUrl }}" width="600" height="100" alt="QIU Campus Hub · Student Life Division" style="display:block;width:100%;max-width:600px;height:auto;border:0;border-radius:20px 20px 0 0;font:800 18px/100px -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#ffffff;text-align:center;">
                 </td>
               </tr>
               <tr>
