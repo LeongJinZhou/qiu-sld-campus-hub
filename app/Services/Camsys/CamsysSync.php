@@ -33,21 +33,40 @@ class CamsysSync
         private readonly YearGroupCalculator $yearGroups,
     ) {}
 
+    /** Shown instead of the database error, which can hold hosts, table names and queries. */
+    public const NOT_SET = 'camsys is not connected on this server (CAMSYS_HOST is empty). Use Refresh from directory instead.';
+
+    public const FAILED = 'Could not read camsys. Nothing was changed. The details are in the server log.';
+
+    /** Is a camsys database set up here? A MySQL camsys needs a host and a user; the local copy needs its file. */
+    public function configured(): bool
+    {
+        $connection = (array) config('database.connections.camsys');
+
+        return ($connection['driver'] ?? null) === 'mysql'
+            ? filled($connection['host'] ?? null) && filled($connection['username'] ?? null)
+            : is_file((string) ($connection['database'] ?? ''));
+    }
+
     public function syncAll(string $trigger, ?User $actor = null): CamsysSyncRun
     {
         $run = CamsysSyncRun::create(['trigger' => $trigger, 'triggered_by' => $actor?->id, 'started_at' => now()]);
         $parser = new StudentIdParser(IntakeMap::months());
 
-        try {
-            $this->query()->orderBy('STUDENT_NUMBER')->chunk(500, function ($rows) use ($run, $parser): void {
-                foreach ($this->latestPerStudent($rows->all()) as $row) {
-                    $run->records_seen++;
-                    $run->upserted += $this->upsert($row, $parser) ? 1 : 0;
-                }
-            });
-        } catch (Throwable $e) {
-            $run->error = $e->getMessage();
-            report($e);
+        if (! $this->configured()) {
+            $run->error = self::NOT_SET;
+        } else {
+            try {
+                $this->query()->orderBy('STUDENT_NUMBER')->chunk(500, function ($rows) use ($run, $parser): void {
+                    foreach ($this->latestPerStudent($rows->all()) as $row) {
+                        $run->records_seen++;
+                        $run->upserted += $this->upsert($row, $parser) ? 1 : 0;
+                    }
+                });
+            } catch (Throwable $e) {
+                $run->error = self::FAILED;
+                report($e);
+            }
         }
 
         $run->finished_at = now();
@@ -59,6 +78,10 @@ class CamsysSync
     /** Refreshes one student by their QIU email (used on every login). */
     public function syncByEmail(string $email): ?Student
     {
+        if (! $this->configured()) {
+            // No camsys here (the QIU Directory Hub is the source): sign in from the stored record, no error per login.
+            return Student::where('email', strtolower($email))->first();
+        }
         try {
             $rows = $this->query()->whereRaw('LOWER(E_MAIL) = ?', [strtolower($email)])->get()->all();
         } catch (Throwable $e) {

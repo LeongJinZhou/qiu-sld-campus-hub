@@ -25,7 +25,14 @@ const COLUMNS = [
     { key: 'error' as const, label: 'Result' },
 ];
 
-export default function Index({ runs, directoryReady }: { runs: Run[]; directoryReady: boolean }) {
+interface Props {
+    runs: Run[];
+    directoryReady: boolean;
+    camsysReady: boolean;
+    needsMigration: boolean;
+}
+
+export default function Index({ runs, directoryReady, camsysReady, needsMigration }: Props) {
     const camsys = useForm({});
     const directory = useForm({});
     const busy = camsys.processing || directory.processing;
@@ -33,14 +40,11 @@ export default function Index({ runs, directoryReady }: { runs: Run[]; directory
         <PortalLayout title="Student records sync">
             <Head title="Student records sync" />
             <div className="grid gap-4">
-                <section className="grid gap-3 rounded-card border border-line bg-surface p-4 shadow-card sm:grid-cols-[1fr_auto] sm:items-center">
-                    <p className="text-sm text-ink-muted">
-                        Copy student details from the university student system (camsys) when you press Sync now. Nothing runs on a timer. The portal only reads from camsys; it never changes it.
+                {needsMigration && (
+                    <p role="alert" className="rounded-card border border-danger/30 bg-danger/5 p-4 text-sm text-ink">
+                        The database update has not been run on this server, so the directory cannot be saved. Run <code className="font-mono">php artisan migrate --force</code>, then reload this page.
                     </p>
-                    <Button loading={camsys.processing} disabled={busy} onClick={() => camsys.post(url('/admin/sync'), { preserveScroll: true })}>
-                        Sync now
-                    </Button>
-                </section>
+                )}
                 <section className="grid gap-3 rounded-card border border-line bg-surface p-4 shadow-card sm:grid-cols-[1fr_auto] sm:items-center">
                     <div className="grid gap-1 text-sm text-ink-muted">
                         <p>
@@ -49,13 +53,17 @@ export default function Index({ runs, directoryReady }: { runs: Run[]; directory
                         </p>
                         {!directoryReady && <p className="text-warning">Not connected yet: put this app&apos;s link from the QIU Directory Hub in DIRECTORY_LINK on the server.</p>}
                     </div>
-                    <Button
-                        variant="secondary"
-                        loading={directory.processing}
-                        disabled={busy || !directoryReady}
-                        onClick={() => directory.post(url('/admin/sync/directory'), { preserveScroll: true })}
-                    >
+                    <Button loading={directory.processing} disabled={busy || !directoryReady || needsMigration} onClick={() => directory.post(url('/admin/sync/directory'), { preserveScroll: true })}>
                         Refresh from directory
+                    </Button>
+                </section>
+                <section className="grid gap-3 rounded-card border border-line bg-surface p-4 shadow-card sm:grid-cols-[1fr_auto] sm:items-center">
+                    <div className="grid gap-1 text-sm text-ink-muted">
+                        <p>Copy student details from the university student system (camsys) when you press Sync now. Nothing runs on a timer. The portal only reads from camsys; it never changes it.</p>
+                        {!camsysReady && <p>Not used on this server: camsys is not connected (CAMSYS_HOST is empty). The QIU Directory above is the source.</p>}
+                    </div>
+                    <Button variant="secondary" loading={camsys.processing} disabled={busy || !camsysReady} onClick={() => camsys.post(url('/admin/sync'), { preserveScroll: true })}>
+                        Sync now
                     </Button>
                 </section>
                 <Table
