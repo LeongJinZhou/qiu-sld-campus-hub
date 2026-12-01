@@ -6,6 +6,8 @@ Dear {!! $name !!},
 
 {!! $body !!}
 
+What to do: {!! $todo !!}
+
 {!! $action !!}: {!! $url !!}
 
 See all your notifications: {!! $notificationsUrl !!}

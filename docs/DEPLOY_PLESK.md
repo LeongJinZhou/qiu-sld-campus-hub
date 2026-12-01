@@ -121,6 +121,11 @@ Every notification is also emailed. Set `MAIL_*` in `.env` to an SMTP server: th
 e.g. `noreply@your-domain`, then `MAIL_HOST=localhost`, `MAIL_PORT=587`, that address and its password). The
 scheduler task in step 5 sends the queued emails.
 
+Simplest working setup: keep `MAIL_MAILER=failover` and put the Google app password of the sending Gmail account in
+`GMAIL_APP_PASSWORD` (Google account → **Security → 2-Step Verification → App passwords**). Without Haraka the app
+sends through Gmail directly. Then `php artisan config:cache` and check with **SLD Admin → Email → Send me a test
+email** or `php artisan mail:test you@qiu.edu.my`.
+
 ## 7. Google sign-in
 
 Google Cloud Console → **APIs & Services → Credentials → OAuth client (Web)**:

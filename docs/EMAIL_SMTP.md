@@ -60,9 +60,27 @@ be built from `deploy/haraka/Dockerfile`.
 
 ## Check it
 
+In the app: **SLD Admin → Email** (Super Admin). It says in one line whether email is working, shows how many emails
+wait and how many failed, and has **Send me a test email** (to your own address only) and **Send failed emails
+again**. A failure is explained in plain words (wrong app password, port blocked, cron not running, mailer is `log`).
+The buttons **What people receive** open sample emails in the real design.
+
+On the server:
+
 ```bash
-php artisan tinker --execute 'Illuminate\Support\Facades\Notification::route("mail","you@example.com")->notify(new App\Notifications\DocumentNotification("Test email", "Email delivery works.", url("/notifications")));'
+php artisan mail:test you@qiu.edu.my
 ```
+
+It sends at once and says which server took the email (Haraka or Gmail directly) or why none did. Haraka is given 5
+seconds (`MAIL_TIMEOUT`) before the app hands over to Gmail.
+
+## What every email shows
+
+The subject starts with what the email is (`[Approval needed]`, `[Payment due]`, `[Returned]`, `[Approved]`,
+`[Reminder]`, `[Event]`, `[Club post]`, ...). Inside: a moving Campus Hub banner (`public/email/banner.gif`, an animated
+GIF so it moves in Gmail and Outlook; rebuilt with `tools/email-banner/`), a coloured label (red = act now, amber =
+soon, green = done, blue = news), the message, a **What to do** line and one button to the action. The kinds are
+decided in `app/Notifications/BrandedEmail.php`.
 
 Gmail limits a personal account to about 500 emails a day. For more, switch `GMAIL_*` to a Google Workspace account
 or set `SMTP_RELAY_HOST` to another provider.

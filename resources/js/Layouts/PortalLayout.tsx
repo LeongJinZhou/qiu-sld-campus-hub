@@ -35,6 +35,7 @@ export default function PortalLayout({ title, children }: { title: string; child
         ...(user?.roles.includes('superadmin')
             ? [
                   { label: 'Student records sync', href: '/admin/sync' },
+                  { label: 'Email', href: '/admin/email' },
                   { label: 'Audit log', href: '/admin/audit' },
               ]
             : []),
