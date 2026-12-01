@@ -7,6 +7,7 @@ import { Head, useForm } from '@inertiajs/react';
 
 interface Run {
     id: number;
+    source: 'camsys' | 'directory';
     trigger: string;
     records_seen: number;
     upserted: number;
@@ -14,34 +15,56 @@ interface Run {
     started_at: string;
     seconds: number | null;
 }
+const SOURCE = { camsys: 'Student system', directory: 'QIU Directory' } as const;
 const COLUMNS = [
     { key: 'started_at' as const, label: 'Started', sortable: true },
+    { key: 'source' as const, label: 'From', sortable: true },
     { key: 'trigger' as const, label: 'Started by', sortable: true },
-    { key: 'upserted' as const, label: 'Students updated / checked' },
+    { key: 'upserted' as const, label: 'Updated / checked' },
     { key: 'seconds' as const, label: 'Duration' },
     { key: 'error' as const, label: 'Result' },
 ];
 
-export default function Index({ runs }: { runs: Run[] }) {
-    const form = useForm({});
+export default function Index({ runs, directoryReady }: { runs: Run[]; directoryReady: boolean }) {
+    const camsys = useForm({});
+    const directory = useForm({});
+    const busy = camsys.processing || directory.processing;
     return (
         <PortalLayout title="Student records sync">
             <Head title="Student records sync" />
             <div className="grid gap-4">
-                <div className="flex items-center justify-between gap-3">
+                <section className="grid gap-3 rounded-card border border-line bg-surface p-4 shadow-card sm:grid-cols-[1fr_auto] sm:items-center">
                     <p className="text-sm text-ink-muted">
                         Student details are copied from the university student system (camsys) every night at 02:00, and again for each student when they sign in. The portal only reads from camsys; it never changes
                         it.
                     </p>
-                    <Button loading={form.processing} onClick={() => form.post(url('/admin/sync'), { preserveScroll: true })}>
+                    <Button loading={camsys.processing} disabled={busy} onClick={() => camsys.post(url('/admin/sync'), { preserveScroll: true })}>
                         Sync now
                     </Button>
-                </div>
+                </section>
+                <section className="grid gap-3 rounded-card border border-line bg-surface p-4 shadow-card sm:grid-cols-[1fr_auto] sm:items-center">
+                    <div className="grid gap-1 text-sm text-ink-muted">
+                        <p>
+                            Students and staff from the QIU Directory, every night at 02:30, so they can be appointed before they first sign in. It adds people and fills gaps; it never removes anyone or changes
+                            roles.
+                        </p>
+                        {!directoryReady && <p className="text-warning">Not connected yet: put this app&apos;s link from the QIU Directory Hub in DIRECTORY_LINK on the server.</p>}
+                    </div>
+                    <Button
+                        variant="secondary"
+                        loading={directory.processing}
+                        disabled={busy || !directoryReady}
+                        onClick={() => directory.post(url('/admin/sync/directory'), { preserveScroll: true })}
+                    >
+                        Refresh from directory
+                    </Button>
+                </section>
                 <Table
                     columns={COLUMNS}
                     rows={runs}
                     rowKey="id"
                     cells={{
+                        source: (row) => SOURCE[row.source],
                         upserted: (row) => `${row.upserted} / ${row.records_seen}`,
                         seconds: (row) => (row.seconds === null ? '—' : `${row.seconds}s`),
                         error: (row) =>

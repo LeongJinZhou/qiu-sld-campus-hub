@@ -338,6 +338,8 @@ Route::middleware('auth')->group(function () {
             Route::get('audit', [Admin\AuditController::class, 'index'])->name('audit.index');
             Route::get('sync', [Admin\SyncController::class, 'index'])->name('sync.index');
             Route::post('sync', [Admin\SyncController::class, 'store'])->name('sync.store');
+            // The hub allows 60 reads an hour per link; a few presses a minute is plenty.
+            Route::post('sync/directory', [Admin\SyncController::class, 'directory'])->middleware('throttle:3,1')->name('sync.directory');
         });
     });
 });

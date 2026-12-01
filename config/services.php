@@ -18,6 +18,11 @@ return [
         'key' => env('POSTMARK_API_KEY'),
     ],
 
+    // QIU Directory Hub: this app's secret link (https://<hub>/feed/qk_...). Server only; never sent to browsers.
+    'directory' => [
+        'link' => env('DIRECTORY_LINK'),
+    ],
+
     'resend' => [
         'key' => env('RESEND_API_KEY'),
     ],

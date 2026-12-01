@@ -138,6 +138,7 @@ and manage other SLD admins under **SLD Admin → Roles**.
 | Annual Activities Report PPTX | Python 3 with `python-pptx` (`PYTHON_PATH`). Without it SLD is told the PPTX could not be built. |
 | AI drafting / assistant | `ANTHROPIC_API_KEY` |
 | Toxic-comment filter | `HF_TOKEN` |
+| Students and staff from the QIU Directory Hub | `DIRECTORY_LINK`: in the hub, **Connected apps** → name "Campus Hub" → **Make link** (contact columns are enough), paste the whole link. Then `config:cache`. Read nightly at 02:30 and on **SLD Admin → Student records sync → Refresh from directory**. Secret: `.env` only. |
 
 ## Updating
 

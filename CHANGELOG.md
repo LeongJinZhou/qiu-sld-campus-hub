@@ -5,7 +5,19 @@ the annotated tag `vX.Y.Z` and the branch `release/vX.Y.Z` (`GITHUB_RELEASE=1` a
 (Git bundle, working-folder snapshot, Plesk package, manifest, checksums). GitHub rulesets freeze `v*` tags and
 `release/**` branches: they cannot be moved, merged into or deleted. Work continues on `main` through pull requests.
 
-## Unreleased (2026-11-27)
+## Unreleased (2026-12-01)
+
+### Added
+- **Students and staff from the QIU Directory Hub.** Set `DIRECTORY_LINK` to this app's secret link from the hub.
+  Read nightly at 02:30 (`directory:sync`) and on SLD Admin → Student records sync → **Refresh from directory**
+  (Super Admin; 3 presses a minute). New people are added so they can be appointed before their first sign-in;
+  existing ones are linked by the hub's id. Never deletes, deactivates or changes roles; camsys stays the source for
+  students it holds; empty hub values never wipe stored ones; a failed or broken answer changes nothing.
+  - Database: new nullable `hub_id` on `students` and `staff`, `source` on `camsys_sync_runs` (adds columns only).
+  - Rollback: revert the commit and `php artisan migrate:rollback --step=1`. People already added stay.
+- Browser test `scripts/uat/directory_import.mjs`.
+
+## 2026-11-27
 
 ### Fixed
 - **Subfolder installs (Plesk `https://aihubdev.qiu.edu.my/campus-hub/`).** One build now works at a domain root

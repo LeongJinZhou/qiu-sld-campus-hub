@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\Schedule;
 // Nightly camsys refresh, then year groups (the date moves even when camsys does not).
 Schedule::command('camsys:sync')->dailyAt('02:00')->withoutOverlapping()
     ->after(fn () => Artisan::call('students:recompute-year-groups'));
+// Then the QIU Directory Hub: students camsys does not have yet, and staff (skipped while DIRECTORY_LINK is empty).
+Schedule::command('directory:sync')->dailyAt('02:30')->withoutOverlapping();
 
 // Post-event documents: finance + receipts within 1 week, everything else within 2 weeks.
 Schedule::command('events:send-reminders')->dailyAt('09:00');
