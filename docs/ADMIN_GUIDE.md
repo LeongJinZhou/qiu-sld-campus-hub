@@ -4,7 +4,7 @@ For Student Life Division officers and the Super Admin. Everything here is under
 
 ## Signing in
 
-Sign in with your `@qiu.edu.my` Google account. The Super Admin (`ai@qiu.edu.my`) is set in `SUPERADMIN_EMAILS` on the server. The SLD Officer (`yeeshiu.chong@qiu.edu.my`) is created when the system is installed. Other SLD officers are added under **Admins & roles** (see below).
+Sign in with your `@qiu.edu.my` Google account. The Super Admin (`ai@qiu.edu.my`) is set in `SUPERADMIN_EMAILS` on the server. SLD officers are added by the Super Admin under **Admins & roles** (see below).
 
 ## The dashboard (`/admin`)
 

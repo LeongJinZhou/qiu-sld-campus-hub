@@ -73,7 +73,7 @@ export default function Index({ staff, approverRoles }: { staff: StaffRow[]; app
                     cells={{
                         name: (row) => (
                             <>
-                                {row.name} {!row.signed_in && <Badge>not signed in yet</Badge>}
+                                {row.name} {row.signed_in ? <Badge tone="success">signed in</Badge> : <Badge>not signed in yet</Badge>}
                             </>
                         ),
                         staff_number: (row) => (
