@@ -71,10 +71,20 @@ class SyncController extends Controller
             return back()->with('error', self::MIGRATE);
         }
         $run = $import->run('manual', $request->user());
+        if ($run->error) {
+            return back()->with('error', $run->error);
+        }
+        $s = $import->summary;
+        $message = "Directory read: {$run->records_seen} people, {$run->upserted} added or updated ({$s['students']} students, {$s['staff']} staff).";
+        $leftOut = array_sum($s['reasons']) + $s['skipped'];
+        if ($leftOut > 0) {
+            $why = collect($s['reasons'])->map(fn (int $n, string $reason) => "{$n} {$reason}")->values()->all();
+            if ($s['skipped'] > 0) {
+                $why[] = "{$s['skipped']} without an email";
+            }
+            $message .= " {$leftOut} left out: ".implode('; ', array_slice($why, 0, 4)).'.';
+        }
 
-        return back()->with(
-            $run->error ? 'error' : 'success',
-            $run->error ?? "Directory read: {$run->records_seen} people, {$run->upserted} added or updated.",
-        );
+        return back()->with('success', $message);
     }
 }

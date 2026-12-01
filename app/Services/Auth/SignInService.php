@@ -20,7 +20,8 @@ class SignInService
 
     /**
      * Resolves a verified Google identity to a portal user, refreshing the student from camsys first.
-     * camsys students and registered staff are linked to their record (never duplicated). Any other QIU Google account
+     * camsys students and registered staff are linked to their record (never duplicated); someone on the staff list
+     * (e.g. imported from the QIU Directory) signs in as staff only, never also as a student. Any other QIU Google account
      * becomes a limited student: no student record, so it cannot hold a position until camsys has it; staff and admin
      * roles are never created here.
      *
@@ -33,8 +34,9 @@ class SignInService
             throw new NotInRecordsException;
         }
 
-        $student = $this->camsys->syncByEmail($email);
         $staff = Staff::where('email', $email)->where('active', true)->first();
+        // Staff are staff only: a staff email that also appears in the student list never gets a student account.
+        $student = $staff ? null : $this->camsys->syncByEmail($email);
         $isSuperAdmin = in_array($email, array_map('strtolower', config('sld.superadmin_emails')), true);
         $limited = ! $student && ! $staff && ! $isSuperAdmin;
         if ($limited && ! $enforceDomain) {
@@ -70,6 +72,8 @@ class SignInService
         }
         if ($staff) {
             $this->roles->grantGlobal($user, GlobalRole::Staff);
+            // Signed in as a student before being listed as staff: that role goes now.
+            $this->roles->revokeGlobal($user, GlobalRole::Student);
         }
         if ($isSuperAdmin) {
             $this->roles->grantGlobal($user, GlobalRole::SuperAdmin);

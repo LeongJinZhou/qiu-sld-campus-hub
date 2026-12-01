@@ -299,6 +299,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('clubs/{club}/transfer', [Admin\ClubTransferController::class, 'destroy'])->name('clubs.take-back');
 
         Route::get('staff', [Admin\StaffController::class, 'index'])->name('staff.index');
+        Route::get('students', [Admin\StudentController::class, 'index'])->name('students.index');
         Route::post('staff', [Admin\StaffController::class, 'store'])->name('staff.store');
         Route::put('staff/{staff}', [Admin\StaffController::class, 'update'])->name('staff.update');
 

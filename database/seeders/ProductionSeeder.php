@@ -44,9 +44,13 @@ class ProductionSeeder extends Seeder
         $super = User::firstOrCreate(['email' => strtolower((string) env('SUPERADMIN_EMAIL', 'ai@qiu.edu.my'))], ['name' => 'Super Admin']);
         $roles->grantGlobal($super, GlobalRole::SuperAdmin);
 
-        // SLD Officer: runs the SLD portal and manages the other SLD admins and roles. A staff record lets her sign in.
-        $email = strtolower((string) env('SLD_OFFICER_EMAIL', 'yeeshiu.chong@qiu.edu.my'));
-        $name = (string) env('SLD_OFFICER_NAME', 'Yee Shiu Chong');
+        // Optional first SLD Officer (SLD_OFFICER_EMAIL / SLD_OFFICER_NAME). No one by default: the Super Admin adds
+        // SLD officers under Admins & roles.
+        $email = strtolower(trim((string) env('SLD_OFFICER_EMAIL', '')));
+        if ($email === '') {
+            return;
+        }
+        $name = (string) env('SLD_OFFICER_NAME', 'SLD Officer');
         $officer = User::firstOrCreate(['email' => $email], ['name' => $name]);
         Staff::updateOrCreate(['email' => $email], ['user_id' => $officer->id, 'name' => $name, 'title' => 'SLD Officer', 'department' => 'Student Life Division', 'active' => true]);
         $roles->grantGlobal($officer, GlobalRole::Staff);

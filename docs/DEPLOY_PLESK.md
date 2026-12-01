@@ -64,8 +64,7 @@ Plesk → **Databases → Add Database**: name e.g. `sld_portal`, a new user wit
 `utf8mb4_unicode_ci`. Then fill it in one of two ways:
 
 - **phpMyAdmin** (no SSH): open the **empty** database → **Import** → `database/schema/install.sql` from the ZIP. The file has no `DROP` statements, so it can never wipe an existing database; if tables already exist the import simply stops.
-  It creates every table and the clean starting data (roles, lookups, Super Admin `ai@qiu.edu.my`,
-  SLD Officer `yeeshiu.chong@qiu.edu.my`). No demo data.
+  It creates every table and the clean starting data (roles, lookups, Super Admin `ai@qiu.edu.my`). No demo data.
 - **SSH / Laravel Toolkit**: skip the import and run the commands in step 4 (`migrate` and the seeder).
 
 The schema is documented in [`DATABASE.md`](DATABASE.md).
@@ -142,8 +141,7 @@ Google Cloud Console → **APIs & Services → Credentials → OAuth client (Web
 - Authorised redirect URI: `https://your-domain/auth/google/callback`
 - Put the client ID and secret in `.env`, then `php artisan config:cache`.
 
-Sign in with `ai@qiu.edu.my` (Super Admin). `yeeshiu.chong@qiu.edu.my` signs in as SLD Officer (Admin) and can add
-and manage other SLD admins under **SLD Admin → Roles**.
+Sign in with `ai@qiu.edu.my` (Super Admin) and add SLD officers under **SLD Admin → Admins & roles**.
 
 ## Optional features
 

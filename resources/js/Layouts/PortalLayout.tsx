@@ -23,6 +23,7 @@ export default function PortalLayout({ title, children }: { title: string; child
         { label: 'Meetings', href: '/admin/meetings' },
         { label: 'Clubs', href: '/admin/clubs' },
         { label: 'Staff', href: '/admin/staff' },
+        { label: 'Students', href: '/admin/students' },
         { label: 'All members', href: '/admin/members' },
         { label: 'Fees & drives', href: '/admin/fees' },
         { label: 'Venue requests', href: '/admin/venues' },

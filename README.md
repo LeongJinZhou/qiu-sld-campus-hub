@@ -203,8 +203,8 @@ MySQL schema, tables, keys and an ER diagram: [docs/DATABASE.md](docs/DATABASE.m
   packages, clean-install SQL, no demo data). Steps: [docs/DEPLOY_PLESK.md](docs/DEPLOY_PLESK.md).
 - **Render / any Docker host**: the repository `Dockerfile` (includes LibreOffice and python-pptx).
 
-Starting accounts on a clean install: Super Admin `ai@qiu.edu.my`; SLD Officer `yeeshiu.chong@qiu.edu.my` (Admin),
-who can add and remove other SLD admins under **SLD Admin → Roles**. Only a Super Admin can grant Super Admin.
+Starting account on a clean install: Super Admin `ai@qiu.edu.my`, who adds SLD officers (Admin) under
+**SLD Admin → Admins & roles**. Only a Super Admin can grant Super Admin.
 
 ## Security and privacy
 

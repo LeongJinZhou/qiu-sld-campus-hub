@@ -7,7 +7,20 @@ the annotated tag `vX.Y.Z` and the branch `release/vX.Y.Z` (`GITHUB_RELEASE=1` a
 
 ## Unreleased (2026-12-01)
 
+### Fixed
+- **Directory import failed on the whole list** when the database refused one row. Each row now saves on its own;
+  refused rows are left out and the message says how many and why (by column, never names or emails). Everyone with an
+  email comes in: a missing student ID gets `HUB-<id>`, a missing entry year this year (year group left empty).
+
+### Changed
+- **Staff are staff only:** someone on the staff list signs in as staff, never also as a student (an old student role
+  is removed at sign-in).
+- No SLD Officer is created by default any more (`SLD_OFFICER_EMAIL` is empty); the Super Admin adds officers under
+  Admins & roles.
+
 ### Added
+- **SLD Admin → Students:** search by name, email or student ID; All / Signed in / Not yet with counts; the date each
+  student last signed in. The Staff list shows "signed in" or "not signed in yet" for everyone.
 - **Runs without cron or a terminal (Plesk).** After each page visit the app sends waiting emails and runs due
   scheduled tasks (`schedule:catch-up`; on with `QUEUE_VIA_SCHEDULER=true` or `WORK_AFTER_RESPONSE=true`). Cached
   config and routes older than the uploaded files or `.env` are dropped automatically. **Update database** on SLD

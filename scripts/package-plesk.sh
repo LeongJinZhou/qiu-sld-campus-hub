@@ -74,8 +74,9 @@ GOOGLE_CLIENT_SECRET=
 GOOGLE_HOSTED_DOMAIN=qiu.edu.my
 SUPERADMIN_EMAILS=ai@qiu.edu.my
 SUPERADMIN_EMAIL=ai@qiu.edu.my
-SLD_OFFICER_EMAIL=yeeshiu.chong@qiu.edu.my
-SLD_OFFICER_NAME="Yee Shiu Chong"
+# Optional first SLD Officer made by the seeder; leave empty and add officers under Admins & roles instead.
+SLD_OFFICER_EMAIL=
+SLD_OFFICER_NAME=
 
 DEMO_LOGIN=false
 
