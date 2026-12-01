@@ -109,7 +109,8 @@ Plesk → **Scheduled Tasks → Add Task** → *Run a command*, **every minute**
 cd /var/www/vhosts/your-domain/sld && /opt/plesk/php/8.4/bin/php artisan schedule:run >> /dev/null 2>&1
 ```
 
-It sends reminders, runs the membership grace/termination and handover jobs and the nightly student-records sync,
+It sends reminders, runs the membership grace/termination and handover jobs and the nightly year-group update
+(student records are never synced on a timer; the Super Admin refreshes them by hand),
 and (with `QUEUE_VIA_SCHEDULER=true`, the packaged default) processes queued jobs and emails, so the queue runs on
 the same PHP 8.4 as this task. Use the PHP 8.4 path, not plain `php`.
 
@@ -143,7 +144,7 @@ and manage other SLD admins under **SLD Admin → Roles**.
 | Annual Activities Report PPTX | Python 3 with `python-pptx` (`PYTHON_PATH`). Without it SLD is told the PPTX could not be built. |
 | AI drafting / assistant | `ANTHROPIC_API_KEY` |
 | Toxic-comment filter | `HF_TOKEN` |
-| Students and staff from the QIU Directory Hub | `DIRECTORY_LINK`: in the hub, **Connected apps** → name "Campus Hub" → **Make link** (contact columns are enough), paste the whole link. Then `config:cache`. Read nightly at 02:30 and on **SLD Admin → Student records sync → Refresh from directory**. Secret: `.env` only. |
+| Students and staff from the QIU Directory Hub | `DIRECTORY_LINK`: in the hub, **Connected apps** → name "Campus Hub" → **Make link** (contact columns are enough), paste the whole link. Then `config:cache`. Read only when the Super Admin presses **SLD Admin → Student records sync → Refresh from directory** (no timer). Secret: `.env` only. |
 
 ## Updating
 

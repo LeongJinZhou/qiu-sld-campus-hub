@@ -18,13 +18,20 @@ the annotated tag `vX.Y.Z` and the branch `release/vX.Y.Z` (`GITHUB_RELEASE=1` a
 ### Changed
 - Haraka gets 5 seconds (`MAIL_TIMEOUT`) before emails go through Gmail directly, instead of no limit.
 - **Students and staff from the QIU Directory Hub.** Set `DIRECTORY_LINK` to this app's secret link from the hub.
-  Read nightly at 02:30 (`directory:sync`) and on SLD Admin → Student records sync → **Refresh from directory**
-  (Super Admin; 3 presses a minute). New people are added so they can be appointed before their first sign-in;
-  existing ones are linked by the hub's id. Never deletes, deactivates or changes roles; camsys stays the source for
-  students it holds; empty hub values never wipe stored ones; a failed or broken answer changes nothing.
+  Read only when the Super Admin presses SLD Admin → Student records sync → **Refresh from directory** (3 presses a
+  minute) or runs `php artisan directory:sync`. New people are added so they can be appointed before their first
+  sign-in; existing ones are linked by the hub's id and their name, phone, programme (students) or number,
+  department and title (staff) are updated from the hub. Never deletes, deactivates or changes roles; a student's
+  email, ID, intake and status are kept; empty hub values never wipe stored ones; a failed or broken answer changes
+  nothing.
   - Database: new nullable `hub_id` on `students` and `staff`, `source` on `camsys_sync_runs` (adds columns only).
   - Rollback: revert the commit and `php artisan migrate:rollback --step=1`. People already added stay.
 - Browser test `scripts/uat/directory_import.mjs`.
+
+### Changed
+- **No timed student or staff sync.** The nightly camsys sync (02:00) and directory sync are removed from the
+  scheduler; records change only when the Super Admin presses Sync now or Refresh from directory. The scheduler
+  still recalculates year groups at 02:00, sends reminders and runs the queue, so keep the Plesk `schedule:run` task.
 
 ## 2026-11-27
 

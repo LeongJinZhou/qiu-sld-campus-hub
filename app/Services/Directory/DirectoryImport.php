@@ -19,12 +19,21 @@ use Throwable;
 /**
  * Brings students and staff in from the QIU Directory Hub so they can be appointed before their first sign-in.
  *
- * Safe by design: one transaction (a failed read changes nothing); never deletes or deactivates anyone; camsys stays
- * the source for students it already holds (the hub only links them and fills an empty phone number); staff roles,
- * approver roles and the active flag are never touched; empty hub values never wipe stored ones.
+ * Run by hand only (no timer). The hub is the source: each run updates name, phone and programme of known students
+ * and name, number, department and title of staff from the hub's non-empty values. Safe by design: one transaction
+ * (a failed read changes nothing); never deletes or deactivates anyone; a student's email, ID, intake and status are
+ * kept; staff roles, approver roles and the active flag are never touched; empty hub values never wipe stored ones.
  */
 class DirectoryImport
 {
+    /** Student columns refreshed from the hub on every run, as column => hub field. */
+    private const STUDENT_FIELDS = [
+        'name' => 'STUDENT_NAME',
+        'mobile_no' => 'STUDENT_MOBILE_NO',
+        'programme' => 'PROGRAMME',
+        'programme_code' => 'PROGRAMME_CODE',
+    ];
+
     public function __construct(
         private readonly DirectoryClient $client,
         private readonly YearGroupCalculator $yearGroups,
@@ -83,7 +92,10 @@ class DirectoryImport
         if ($student) {
             $student->hub_id = $hubId;
             $student->user_id ??= User::where('email', $student->email)->value('id');
-            $student->mobile_no ??= $this->text($row['STUDENT_MOBILE_NO'] ?? null);
+            // The hub is the daily source: its non-empty values replace stored ones (email and ID stay, they link sign-in).
+            foreach (self::STUDENT_FIELDS as $column => $field) {
+                $student->{$column} = $this->text($row[$field] ?? null) ?? $student->{$column};
+            }
         } else {
             $intake = $this->intake($parser, $number, $this->int($row['YEAR_ENTRY'] ?? null));
             if ($intake === null) {
