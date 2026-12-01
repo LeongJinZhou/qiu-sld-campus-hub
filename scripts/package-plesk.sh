@@ -17,7 +17,7 @@ cp -R public/build "$STAGE/public/build"
 mkdir -p "$STAGE/database/schema" && cp database/schema/install.sql "$STAGE/database/schema/install.sql"
 
 # Clean build: no demo seeders, sample student records, dev tools, tests or CI.
-rm -rf "$STAGE/tests" "$STAGE/tools/pwa" "$STAGE/tools/templates" "$STAGE/.github" "$STAGE/docs/screenshots" \
+rm -rf "$STAGE/tests" "$STAGE/tools/pwa" "$STAGE/tools/templates" "$STAGE/tools/email-banner" "$STAGE/.github" "$STAGE/docs/screenshots" \
        "$STAGE/database/camsys" "$STAGE/phpunit.xml" "$STAGE/render.yaml" "$STAGE/scripts" \
        "$STAGE"/database/seeders/{Demo*,RestoreDemoMediaSeeder,StaffSeeder,SettingsSeeder}.php
 # Render / Firebase / Docker files and the developer .env.example are not used on Plesk (the guide uses

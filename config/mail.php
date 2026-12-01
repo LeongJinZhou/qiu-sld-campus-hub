@@ -45,7 +45,8 @@ return [
             'port' => env('MAIL_PORT', 2525),
             'username' => env('MAIL_USERNAME'),
             'password' => env('MAIL_PASSWORD'),
-            'timeout' => null,
+            // Short, so a stopped Haraka hands over to Gmail (failover) within seconds instead of hanging the queue.
+            'timeout' => (int) env('MAIL_TIMEOUT', 5),
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
             // false only when the SMTP server (e.g. our Haraka on a private network) uses a self-signed certificate.
             'verify_peer' => env('MAIL_VERIFY_PEER', true),
@@ -86,7 +87,7 @@ return [
             'transport' => 'smtp',
             'scheme' => 'smtp',
             'host' => env('GMAIL_SMTP_HOST', 'smtp.gmail.com'),
-            'port' => 587,
+            'port' => (int) env('GMAIL_SMTP_PORT', 587),
             'username' => env('GMAIL_USERNAME'),
             'password' => str_replace(' ', '', (string) env('GMAIL_APP_PASSWORD', '')),
             'timeout' => 20,

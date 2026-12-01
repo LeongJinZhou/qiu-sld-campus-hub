@@ -81,6 +81,7 @@ For each meeting you can download the **minutes** (PDF or Word), the **attendanc
 ## Super Admin only
 
 - **Student records sync**: runs every night at 02:00 (read-only; only safe columns are copied). Run it by hand if needed.
+- **Email**: is email getting out? Waiting and failed emails, **Send me a test email** (to your own address), **Send failed emails again**, and sample emails as people receive them.
 - **Audit log**: every signature, approval, return, role change, payment confirmation and setting change, in plain language: who did it, to which club, event or person, and what changed.
 - **Settings**: programme short forms and the deadlines every club works to.
 

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<!-- One frame of the email banner. frames.mjs sets --t (0 to 1) for each frame and takes a screenshot. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; width: 1200px; height: 200px; overflow: hidden; }
+  .banner { position: relative; width: 1200px; height: 200px; overflow: hidden; background: linear-gradient(120deg, #a81c24 0%, #d12a32 55%, #c4232b 100%); font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+  /* Soft rings on the right; the gold dot circles between them. */
+  .ring { position: absolute; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .14); }
+  .r1 { width: 380px; height: 380px; right: -90px; top: -150px; }
+  .r2 { width: 240px; height: 240px; right: 120px; top: 60px; border-color: rgba(255, 255, 255, .10); }
+  .dot { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: #f2b544; right: calc(140px + 30px * sin(var(--t) * 6.2832rad)); top: calc(70px + 20px * cos(var(--t) * 6.2832rad)); box-shadow: 0 0 0 calc(6px * var(--pulse)) rgba(242, 181, 68, .25); }
+  .mark { position: absolute; left: 64px; top: 50px; width: 100px; height: 100px; border-radius: 26px; background: #fff; color: #d12a32; font: 800 34px/100px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; text-align: center; letter-spacing: -1px; box-shadow: 0 12px 30px rgba(0, 0, 0, .18); }
+  .name { position: absolute; left: 196px; top: 52px; color: #fff; font-weight: 800; font-size: 48px; letter-spacing: -1.5px; line-height: 1.1; }
+  .sub { position: absolute; left: 198px; top: 116px; color: rgba(255, 255, 255, .85); font-weight: 600; font-size: 21px; letter-spacing: 4px; text-transform: uppercase; }
+  /* The light that sweeps across once per loop. */
+  .sheen { position: absolute; top: -40px; width: 180px; height: 280px; left: calc(-260px + var(--t) * 1700px); transform: skewX(-20deg); background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .22), rgba(255, 255, 255, 0)); }
+</style>
+</head>
+<body>
+<div class="banner" id="b">
+  <div class="ring r1"></div><div class="ring r2"></div><div class="dot"></div>
+  <div class="mark">QIU</div>
+  <div class="name">Campus Hub</div>
+  <div class="sub">Student Life Division</div>
+  <div class="sheen"></div>
+</div>
+</body>
+</html>

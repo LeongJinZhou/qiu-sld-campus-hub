@@ -8,6 +8,15 @@ the annotated tag `vX.Y.Z` and the branch `release/vX.Y.Z` (`GITHUB_RELEASE=1` a
 ## Unreleased (2026-12-01)
 
 ### Added
+- **SLD Admin → Email** (Super Admin): one-line email status, waiting and failed counts, **Send me a test email** (own
+  address only, 3 a minute, audited), **Send failed emails again**, sample emails. `php artisan mail:test <address>`
+  does the same from the server. Errors are shown in plain words; the full error stays in the server log.
+- **Clearer emails.** The subject starts with the kind (`[Approval needed]`, `[Payment due]`, `[Returned]`, ...), a
+  coloured label and a **What to do** line say what the reader must do, and a moving banner (animated GIF, so it moves
+  in Gmail too) replaces the CSS-only header.
+
+### Changed
+- Haraka gets 5 seconds (`MAIL_TIMEOUT`) before emails go through Gmail directly, instead of no limit.
 - **Students and staff from the QIU Directory Hub.** Set `DIRECTORY_LINK` to this app's secret link from the hub.
   Read nightly at 02:30 (`directory:sync`) and on SLD Admin → Student records sync → **Refresh from directory**
   (Super Admin; 3 presses a minute). New people are added so they can be appointed before their first sign-in;

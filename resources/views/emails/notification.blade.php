@@ -13,23 +13,21 @@
   @keyframes shimmer { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
   @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(209, 42, 50, .45); } 50% { box-shadow: 0 0 0 6px rgba(209, 42, 50, 0); } }
   @keyframes glow { 0%, 100% { box-shadow: 0 10px 24px rgba(209, 42, 50, .28); } 50% { box-shadow: 0 12px 32px rgba(209, 42, 50, .48); } }
-  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
   body { margin: 0; padding: 0; background: #f4f4f5; -webkit-font-smoothing: antialiased; }
   .card { animation: rise .7s cubic-bezier(.2, .8, .2, 1) both; }
   .hero { background-image: linear-gradient(110deg, #b21f27 0%, #d12a32 35%, #e8545a 50%, #d12a32 65%, #b21f27 100%) !important; background-size: 200% 100% !important; animation: shimmer 6s linear infinite; }
-  .mark { animation: float 4s ease-in-out infinite; }
   .dot { animation: pulse 1.8s ease-out infinite; }
   .cta { animation: glow 2.6s ease-in-out infinite; transition: transform .2s ease; }
   .cta:hover { transform: translateY(-2px); }
   .link:hover { text-decoration: underline !important; }
-  @media (prefers-reduced-motion: reduce) { .card, .hero, .mark, .dot, .cta { animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .card, .hero, .dot, .cta { animation: none !important; } }
   @media (max-width: 620px) { .shell { width: 100% !important; } .pad { padding-left: 24px !important; padding-right: 24px !important; } .title { font-size: 22px !important; } }
   @media (prefers-color-scheme: dark) {
     body, .bg { background: #08080a !important; }
     .card { background: #18181b !important; border-color: #2a2a30 !important; }
     .ink { color: #f4f4f5 !important; }
     .muted { color: #a1a1aa !important; }
-    .pill { background: #3a1c1e !important; color: #f4787d !important; }
+    .todo { background: #232328 !important; }
     .divider { border-color: #2a2a30 !important; }
   }
 </style>
@@ -44,26 +42,26 @@
           <td class="card" style="background:#ffffff;border:1px solid #e4e4e7;border-radius:20px;overflow:hidden;box-shadow:0 16px 42px rgba(20,20,25,.10);">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
-                <td class="hero pad" style="background:#d12a32;background-image:linear-gradient(120deg,#b21f27,#d12a32);padding:28px 40px;border-radius:20px 20px 0 0;">
-                  <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-                    <tr>
-                      <td class="mark" style="width:42px;height:42px;background:#ffffff;border-radius:12px;text-align:center;vertical-align:middle;font:800 13px/42px -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#d12a32;letter-spacing:-.02em;">QIU</td>
-                      <td style="padding-left:14px;font:800 18px/1.2 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#ffffff;letter-spacing:-.02em;">
-                        Campus Hub
-                        <div style="font:600 11px/1.6 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:rgba(255,255,255,.82);letter-spacing:.08em;text-transform:uppercase;">Student Life Division</div>
-                      </td>
-                    </tr>
-                  </table>
+                {{-- Animated banner (a GIF, so it moves in Gmail and Outlook too); red with readable alt text while images are off. --}}
+                <td class="hero" bgcolor="#d12a32" style="background:#d12a32;background-image:linear-gradient(120deg,#b21f27,#d12a32);border-radius:20px 20px 0 0;line-height:0;font-size:0;">
+                  <img src="{{ $bannerUrl }}" width="600" height="100" alt="QIU Campus Hub · Student Life Division" style="display:block;width:100%;max-width:600px;height:auto;border:0;border-radius:20px 20px 0 0;font:800 18px/100px -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#ffffff;text-align:center;">
                 </td>
               </tr>
               <tr>
                 <td class="pad" style="padding:36px 40px 8px 40px;">
-                  <span class="pill" style="display:inline-block;background:#fbe9ea;color:#b21f27;border-radius:999px;padding:6px 12px;font:700 11px/1 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;">
-                    <span class="dot" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#d12a32;margin-right:6px;vertical-align:1px;"></span>{{ $kind }}
+                  <span style="display:inline-block;background:{{ $pillBg }};color:{{ $pillInk }};border-radius:999px;padding:7px 13px;font:700 11px/1 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;">
+                    <span class="{{ $urgent ? 'dot' : '' }}" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:{{ $accent }};margin-right:6px;vertical-align:1px;"></span>{{ $kind }}
                   </span>
                   <p class="muted" style="margin:22px 0 6px;font:400 15px/1.6 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#6b6b72;">Dear {{ $name }},</p>
                   <h1 class="title ink" style="margin:0 0 14px;font:800 26px/1.25 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#17171a;letter-spacing:-.025em;">{{ $title }}</h1>
                   <p class="ink" style="margin:0;font:400 16px/1.65 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#3f3f46;">{{ $body }}</p>
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:22px;">
+                    <tr>
+                      <td class="todo" style="background:#f7f7f8;border-left:4px solid {{ $accent }};border-radius:10px;padding:14px 16px;font:400 15px/1.55 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#3f3f46;">
+                        <strong class="ink" style="color:#17171a;">What to do:</strong> <span class="ink">{{ $todo }}</span>
+                      </td>
+                    </tr>
+                  </table>
                 </td>
               </tr>
               <tr>
