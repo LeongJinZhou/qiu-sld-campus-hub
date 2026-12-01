@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
-#[Fillable(['trigger', 'triggered_by', 'records_seen', 'upserted', 'error', 'started_at', 'finished_at'])]
+#[Fillable(['source', 'trigger', 'triggered_by', 'records_seen', 'upserted', 'error', 'started_at', 'finished_at'])]
 class CamsysSyncRun extends Model
 {
     public $timestamps = false;

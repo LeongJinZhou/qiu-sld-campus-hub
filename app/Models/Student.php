@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
-    'student_number', 'user_id', 'name', 'email', 'gender', 'mobile_no', 'programme', 'programme_code',
+    'student_number', 'hub_id', 'user_id', 'name', 'email', 'gender', 'mobile_no', 'programme', 'programme_code',
     'type_of_programme', 'programme_status', 'profile_status', 'year_entry', 'intake_number', 'intake_month',
     'course_duration', 'expected_end_date', 'status', 'year_group', 'synced_at',
 ])]

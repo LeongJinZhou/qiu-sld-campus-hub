@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Enums\DocumentType;
 use App\Events\DocumentApproved;
+use App\Services\Directory\DirectoryClient;
 use App\Services\Events\EventApprovalActions;
 use App\Services\Finance\WithdrawalProgress;
 use App\Services\Meetings\Meetings;
@@ -25,7 +26,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(DirectoryClient::class, fn () => DirectoryClient::fromConfig());
     }
 
     /**
