@@ -35,8 +35,7 @@ export default function Index({ runs, directoryReady }: { runs: Run[]; directory
             <div className="grid gap-4">
                 <section className="grid gap-3 rounded-card border border-line bg-surface p-4 shadow-card sm:grid-cols-[1fr_auto] sm:items-center">
                     <p className="text-sm text-ink-muted">
-                        Student details are copied from the university student system (camsys) every night at 02:00, and again for each student when they sign in. The portal only reads from camsys; it never changes
-                        it.
+                        Copy student details from the university student system (camsys) when you press Sync now. Nothing runs on a timer. The portal only reads from camsys; it never changes it.
                     </p>
                     <Button loading={camsys.processing} disabled={busy} onClick={() => camsys.post(url('/admin/sync'), { preserveScroll: true })}>
                         Sync now
@@ -45,8 +44,8 @@ export default function Index({ runs, directoryReady }: { runs: Run[]; directory
                 <section className="grid gap-3 rounded-card border border-line bg-surface p-4 shadow-card sm:grid-cols-[1fr_auto] sm:items-center">
                     <div className="grid gap-1 text-sm text-ink-muted">
                         <p>
-                            Students and staff from the QIU Directory, every night at 02:30, so they can be appointed before they first sign in. It adds people and fills gaps; it never removes anyone or changes
-                            roles.
+                            Press Refresh after the QIU Directory is updated. New students and staff are added, and names, phone numbers, programmes and departments are updated to match the directory. Nothing runs on a
+                            timer. It never removes anyone or changes roles.
                         </p>
                         {!directoryReady && <p className="text-warning">Not connected yet: put this app&apos;s link from the QIU Directory Hub in DIRECTORY_LINK on the server.</p>}
                     </div>

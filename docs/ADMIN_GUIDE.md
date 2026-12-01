@@ -80,7 +80,7 @@ For each meeting you can download the **minutes** (PDF or Word), the **attendanc
 
 ## Super Admin only
 
-- **Student records sync**: runs every night at 02:00 (read-only; only safe columns are copied). Run it by hand if needed.
+- **Student records sync**: by hand only, nothing runs on a timer. **Refresh from directory** after the QIU Directory Hub is updated: it adds new students and staff and updates names, phone numbers, programmes and departments. It never removes anyone or changes roles. **Sync now** reads camsys (read-only).
 - **Audit log**: every signature, approval, return, role change, payment confirmation and setting change, in plain language: who did it, to which club, event or person, and what changed.
 - **Settings**: programme short forms and the deadlines every club works to.
 

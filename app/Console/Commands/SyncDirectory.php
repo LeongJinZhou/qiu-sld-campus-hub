@@ -9,7 +9,7 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
 #[Signature('directory:sync')]
-#[Description('Bring students and staff in from the QIU Directory Hub link (DIRECTORY_LINK)')]
+#[Description('Bring students and staff in from the QIU Directory Hub link (DIRECTORY_LINK); by hand only, never scheduled')]
 class SyncDirectory extends Command
 {
     public function handle(DirectoryClient $client, DirectoryImport $import): int
@@ -19,7 +19,7 @@ class SyncDirectory extends Command
 
             return self::SUCCESS;
         }
-        $run = $import->run('schedule');
+        $run = $import->run('command');
         if ($run->error) {
             $this->error($run->error);
 
