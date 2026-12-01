@@ -65,6 +65,9 @@ CAMSYS_DATABASE=camsys
 CAMSYS_USERNAME=
 CAMSYS_PASSWORD=
 
+# QIU Directory Hub: this app's secret link (hub > Connected apps > Make link). Never commit it.
+DIRECTORY_LINK=
+
 # Google sign-in. Redirect URI: ${APP_URL}/auth/google/callback
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
