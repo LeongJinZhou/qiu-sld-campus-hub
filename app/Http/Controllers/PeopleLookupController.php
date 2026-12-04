@@ -36,6 +36,8 @@ class PeopleLookupController extends Controller
         $students = Student::query()->where('status', StudentStatus::Active)
             ->where(function (Builder $b) use ($q, $words): void {
                 $b->where('student_number', 'like', $this->like($q))->orWhere('email', 'like', $this->like($q))
+                    // "202507008503" finds QIU-202507-008503: the ID with its dashes left out.
+                    ->orWhereRaw("REPLACE(student_number, '-', '') LIKE ?", [$this->like(str_replace('-', '', $q))])
                     ->orWhere(fn (Builder $n) => array_map(fn (string $w) => $n->where('name', 'like', $this->like($w)), $words));
             })
             ->orderByRaw('CASE WHEN student_number = ? OR email = ? THEN 0 ELSE 1 END', [$q, $q])->orderBy('name')

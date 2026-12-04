@@ -5,7 +5,18 @@ the annotated tag `vX.Y.Z` and the branch `release/vX.Y.Z` (`GITHUB_RELEASE=1` a
 (Git bundle, working-folder snapshot, Plesk package, manifest, checksums). GitHub rulesets freeze `v*` tags and
 `release/**` branches: they cannot be moved, merged into or deleted. Work continues on `main` through pull requests.
 
-## Unreleased (2026-12-01)
+## Unreleased (2026-12-04)
+
+### Fixed
+- **Person search spinner kept spinning** on the proposal committee when the box was emptied mid-search; a failed
+  search now says so instead of spinning. A student ID typed without dashes (`202507008503`) finds `QIU-202507-008503`.
+
+### Changed
+- **Event committee: no need to press Add.** A position with a person picked (and a role for "Other roles") counts as
+  filled in; Sign & submit lists them in "Confirm the event committee", saves them on "Yes, add and continue", then
+  carries on to the checks and the signature.
+
+## 2026-12-01
 
 ### Fixed
 - **"You have an unfinished item" email linked to `/campus-hub/campus-hub/...` (404)** when an older copy of the page

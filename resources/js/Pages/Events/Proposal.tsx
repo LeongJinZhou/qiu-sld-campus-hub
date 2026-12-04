@@ -13,7 +13,7 @@ import Celebration from '@/Components/ui/Celebration';
 import Checkbox from '@/Components/ui/Checkbox';
 import Input from '@/Components/ui/Input';
 import Modal from '@/Components/ui/Modal';
-import PersonPicker, { type PersonPickerHandle } from '@/Components/ui/PersonPicker';
+import PersonPicker, { type Person, type PersonPickerHandle } from '@/Components/ui/PersonPicker';
 import PositionPicker from '@/Components/ui/PositionPicker';
 import Select from '@/Components/ui/Select';
 import SignaturePad from '@/Components/ui/SignaturePad';
@@ -390,6 +390,11 @@ export default function Proposal(props: ProposalProps) {
         stopBlink(e);
     };
     const trySubmit = (): void => {
+        // People typed into the committee but not added yet: confirm them first, then carry on.
+        if (pendingCommittee().length > 0) {
+            setConfirmingCommittee(true);
+            return;
+        }
         if (!startGuide()) setSigning(true);
     };
     // useForm keeps the last transform: set it before every request, so the signature goes with the submission only.
@@ -445,6 +450,60 @@ export default function Proposal(props: ProposalProps) {
             },
         });
     const removeMember = (id: number): void => router.delete(url(`/events/${event.slug}/committee/${id}`), { preserveScroll: true });
+
+    // Pressing Add is optional: a slot or "Other roles" row with a person (and a role) counts as filled in, and
+    // Sign & submit asks once to confirm them before saving them all.
+    const [names, setNames] = useState<Record<string, string>>({});
+    const rememberName = (person: Person | null): void => {
+        if (person) setNames((n) => ({ ...n, [person.student_number]: person.name }));
+    };
+    const [confirmingCommittee, setConfirmingCommittee] = useState(false);
+    const [committeeSaving, setCommitteeSaving] = useState(false);
+    const [committeeError, setCommitteeError] = useState<string | null>(null);
+    const pendingCommittee = (): { student_number: string; position: string; responsibility: string }[] => [
+        ...options.compulsoryPositions
+            .filter((pos) => !holderOf(pos) && slots[pos]?.student_number)
+            .map((pos) => ({ student_number: (slots[pos] as Slot).student_number, position: pos, responsibility: (slots[pos] as Slot).responsibility })),
+        ...(member.data.student_number && member.data.position ? [{ ...member.data }] : []),
+    ];
+    const postCommittee = (entry: { student_number: string; position: string; responsibility: string }): Promise<string | null> =>
+        new Promise((resolve) =>
+            router.post(url(`/events/${event.slug}/committee`), entry, {
+                preserveScroll: true,
+                onSuccess: () => resolve(null),
+                onError: (errs) => resolve(`${entry.position}: ${errs.student_number ?? errs.position ?? Object.values(errs)[0] ?? 'not saved'}`),
+            }),
+        );
+    const confirmCommittee = async (): Promise<void> => {
+        setCommitteeSaving(true);
+        setCommitteeError(null);
+        const errors: string[] = [];
+        for (const entry of pendingCommittee()) {
+            const error = await postCommittee(entry);
+            if (error) errors.push(error);
+        }
+        setCommitteeSaving(false);
+        if (errors.length) {
+            setCommitteeError(errors.join(' · '));
+            return;
+        }
+        options.compulsoryPositions.forEach((pos) => {
+            setSlot(pos, { student_number: '', responsibility: '', error: null });
+            slotPickers.current[pos]?.clear();
+        });
+        member.reset();
+        memberPicker.current?.clear();
+        setConfirmingCommittee(false);
+        setContinueSubmit(true);
+    };
+    // After the page has the saved committee, go on with Sign & submit (checks, then the signature).
+    const [continueSubmit, setContinueSubmit] = useState(false);
+    useEffect(() => {
+        if (!continueSubmit) return;
+        setContinueSubmit(false);
+        trySubmit();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [continueSubmit]);
 
     // The first time the committee opens its approved proposal on this device, celebrate it.
     const [celebrate, setCelebrate] = useState<string | null>(null);
@@ -910,6 +969,7 @@ export default function Proposal(props: ProposalProps) {
                                                 }}
                                                 value={slot.student_number}
                                                 onChange={(v) => setSlot(pos, { student_number: v })}
+                                                onSelect={rememberName}
                                                 label="Student ID or name"
                                                 placeholder="Type a name (e.g. tan) or student ID"
                                                 error={slot.error ?? undefined}
@@ -947,13 +1007,18 @@ export default function Proposal(props: ProposalProps) {
                         )}
                         {!readOnly && (
                             <div className="grid gap-3 rounded-control bg-surface-muted p-4 sm:grid-cols-[1.4fr_1fr_1.2fr_auto] sm:items-end">
-                                <PersonPicker ref={memberPicker} value={member.data.student_number} onChange={(v) => member.setData('student_number', v)} label="Student ID or name" placeholder="Type a name or student ID" error={member.errors.student_number} />
+                                <PersonPicker ref={memberPicker} value={member.data.student_number} onChange={(v) => member.setData('student_number', v)} onSelect={rememberName} label="Student ID or name" placeholder="Type a name or student ID" error={member.errors.student_number} />
                                 <PositionPicker value={member.data.position} onChange={(v) => member.setData('position', v)} required={[]} taken={committeeList.map((c) => c.position)} error={member.errors.position} />
                                 <Input value={member.data.responsibility} onChange={(v) => member.setData('responsibility', v)} label="Responsibility" error={member.errors.responsibility} />
                                 <Button variant="secondary" loading={member.processing} onClick={addMember}>
                                     Add
                                 </Button>
                             </div>
+                        )}
+                        {!readOnly && pendingCommittee().length > 0 && (
+                            <p className="fade-up text-xs text-ink-muted">
+                                {pendingCommittee().length} position{pendingCommittee().length === 1 ? '' : 's'} filled in but not added yet. No need to press Add: you confirm them when you press Sign &amp; submit.
+                            </p>
                         )}
                     </div>
                 </FormSection>
@@ -1156,6 +1221,31 @@ export default function Proposal(props: ProposalProps) {
                     <Button disabled={!ask.data.user_ids.length} loading={ask.processing} onClick={sendAsk}>
                         Notify
                     </Button>
+                </div>
+            </Modal>
+            <Modal open={confirmingCommittee} onClose={() => setConfirmingCommittee(false)} title="Confirm the event committee">
+                <div className="grid gap-4">
+                    <p className="text-sm text-ink-muted">You filled in these positions. Are they right? They are added to the event committee, then you sign.</p>
+                    <ul className="grid gap-2">
+                        {pendingCommittee().map((p) => (
+                            <li key={`${p.position}-${p.student_number}`} className="grid gap-0.5 rounded-control border border-line px-3 py-2 text-sm">
+                                <span className="font-semibold">{p.position}</span>
+                                <span>
+                                    {names[p.student_number] ?? p.student_number} <span className="text-ink-muted">{p.student_number}</span>
+                                    {p.responsibility && <span className="text-ink-muted"> — {p.responsibility}</span>}
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                    {committeeError && <p className="text-sm text-danger">{committeeError}</p>}
+                    <div className="flex flex-wrap justify-end gap-2">
+                        <Button variant="ghost" onClick={() => setConfirmingCommittee(false)}>
+                            Go back and change
+                        </Button>
+                        <Button loading={committeeSaving} onClick={() => void confirmCommittee()}>
+                            Yes, add and continue
+                        </Button>
+                    </div>
                 </div>
             </Modal>
             <Modal open={signing} onClose={() => setSigning(false)} title="Sign as preparer">
