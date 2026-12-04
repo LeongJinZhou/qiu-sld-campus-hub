@@ -9,6 +9,19 @@ const OFFLINE = `${BASE}offline.html`;
 const SHELL = [OFFLINE, `${BASE}icons/icon-192.png`, `${BASE}manifest.webmanifest`];
 const CACHED = [`${BASE}build/`, `${BASE}icons/`, `${BASE}brand/`];
 
+// The Plesk gateway runs only a few requests at once and answers the rest with 503 "Campus Hub is busy" before PHP
+// starts (nothing saved), so a page load is sent again after a short wait, about 20 seconds in all.
+// Same waits as resources/js/lib/busy.ts.
+const BUSY_WAITS_MS = [400, 700, 1000, 1500, 2000, 3000, 3000, 4000, 4000];
+async function fetchWhenFree(request) {
+    for (let attempt = 0; ; attempt++) {
+        const response = await fetch(request);
+        const wait = BUSY_WAITS_MS[attempt];
+        if (wait === undefined || response.status !== 503 || !(await response.clone().text()).startsWith('Campus Hub is busy')) return response;
+        await new Promise((resolve) => setTimeout(resolve, wait + Math.random() * 300));
+    }
+}
+
 self.addEventListener('install', (event) => {
     event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));
 });
@@ -29,9 +42,9 @@ self.addEventListener('fetch', (event) => {
     const { request } = event;
     if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
 
-    // Full page loads: network, falling back to the offline page.
+    // Full page loads: network (sent again while the host is busy), falling back to the offline page.
     if (request.mode === 'navigate') {
-        event.respondWith(fetch(request).catch(() => caches.match(OFFLINE)));
+        event.respondWith(fetchWhenFree(request).catch(() => caches.match(OFFLINE)));
         return;
     }
     // Versioned build assets and icons: cache first.

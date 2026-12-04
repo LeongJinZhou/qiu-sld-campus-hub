@@ -1,13 +1,19 @@
 import '../css/app.css';
 
 import PageErrorBoundary from '@/Components/PageErrorBoundary';
+import { requestWhenFree } from '@/lib/busy';
 import { installMotion } from '@/lib/motion';
 import { url } from '@/lib/url';
-import { createInertiaApp, router } from '@inertiajs/react';
+import { createInertiaApp, http, router } from '@inertiajs/react';
 import type { ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
 
 const pages = import.meta.glob<{ default: ComponentType }>('./Pages/**/*.tsx');
+
+// A busy host (503 "Campus Hub is busy") gets every visit, form post and reload again after a short wait, so people
+// never see the white "busy" box (resources/js/lib/busy.ts).
+const inertiaClient = http.getClient();
+http.setClient({ request: (config) => requestWhenFree(() => inertiaClient.request(config)) });
 
 createInertiaApp({
     title: (title) => (title ? `${title} · QIU SLD Campus Hub` : 'QIU SLD Campus Hub'),

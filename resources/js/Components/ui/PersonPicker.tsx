@@ -1,4 +1,5 @@
 import { useDebounced } from '@/hooks/useDebounced';
+import { fetchWhenFree } from '@/lib/busy';
 import { forwardRef, useEffect, useId, useImperativeHandle, useState, type KeyboardEvent } from 'react';
 import { url } from '@/lib/url';
 import Icon from './Icon';
@@ -54,7 +55,7 @@ const PersonPicker = forwardRef<PersonPickerHandle, PersonPickerProps>(function 
         let cancelled = false;
         setLoading(true);
         setFailed(false);
-        fetch(url(`/people/lookup?q=${encodeURIComponent(query.trim())}`), { headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' })
+        fetchWhenFree(url(`/people/lookup?q=${encodeURIComponent(query.trim())}`), { headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' })
             .then(async (res) => {
                 if (!res.ok) throw new Error(String(res.status));
                 return (await res.json()) as Person[];

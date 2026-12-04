@@ -12,10 +12,30 @@ const failures = [];
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
 const page = await ctx.newPage();
-page.on('console', (m) => m.type() === 'error' && failures.push(`console error: ${m.text().slice(0, 160)}`));
+// A busy host answers 503 "Campus Hub is busy" (the Plesk gateway runs only 2 requests at once); the app must send
+// again quietly. Those 503s are expected in the console; the white "busy" box (Inertia's error frame) is a failure.
+page.on('console', (m) => m.type() === 'error' && !/503/.test(m.text()) && failures.push(`console error: ${m.text().slice(0, 160)}`));
+let busyAnswers = 0;
+page.on('response', (r) => r.status() === 503 && busyAnswers++);
+const busyBox = async (step) => {
+    for (const frame of page.frames()) {
+        if (frame === page.mainFrame()) continue;
+        const text = await frame.locator('body').innerText().catch(() => '');
+        if (text.includes('Campus Hub is busy')) return failures.push(`white "busy" box shown ${step}`);
+    }
+};
+const signIn = async () => {
+    for (let attempt = 0; attempt < 20; attempt++) {
+        const xsrf = (await ctx.cookies()).find((c) => c.name === 'XSRF-TOKEN');
+        const res = await ctx.request.post(`${base}/dev/login-as`, { data: { email }, headers: { 'X-XSRF-TOKEN': decodeURIComponent(xsrf?.value ?? ''), Accept: 'application/json' }, maxRedirects: 0 });
+        if (res.status() !== 503) return;
+        await page.waitForTimeout(500);
+    }
+};
 await page.goto(`${base}/dev/login-as`);
-const xsrf = (await ctx.cookies()).find((c) => c.name === 'XSRF-TOKEN');
-await ctx.request.post(`${base}/dev/login-as`, { data: { email }, headers: { 'X-XSRF-TOKEN': decodeURIComponent(xsrf?.value ?? ''), Accept: 'application/json' }, maxRedirects: 0 });
+await signIn();
+// Full page loads are sent again by the service worker (HTTPS or localhost only), as for returning visitors.
+await page.evaluate(() => ('serviceWorker' in navigator && navigator.serviceWorker.getRegistration() ? Promise.race([navigator.serviceWorker.ready, new Promise((r) => setTimeout(r, 5000))]) : null)).catch(() => null);
 
 const later = new Date(Date.now() + 40 * 86400000).toISOString().slice(0, 10);
 await page.goto(`${base}/clubs/${club}/events/create`, { waitUntil: 'networkidle' });
@@ -26,7 +46,8 @@ await page.getByLabel('Expected participants').fill('30');
 await page.getByLabel('Starts').fill(`${later}T18:00`);
 await page.getByLabel('Ends').fill(`${later}T21:00`);
 await page.getByRole('button', { name: 'Create and open proposal' }).click();
-await page.waitForURL(/\/proposal/, { timeout: 30000 });
+await page.waitForURL(/\/proposal/, { timeout: 30000 }).catch(() => failures.push('proposal did not open'));
+await busyBox('when the proposal opened');
 
 const boxes = page.locator('input[role="combobox"]'); // the person search boxes (selects are comboboxes too)
 const pick = async (index, part) => {
@@ -50,8 +71,10 @@ await dialog.waitFor({ timeout: 10000 }).catch(() => failures.push('no confirmat
 if (!(await dialog.getByText('President', { exact: true }).count())) failures.push('President not listed for confirmation');
 if (shots) await page.screenshot({ path: `${shots}/committee-confirm.png` });
 await dialog.getByRole('button', { name: 'Yes, add and continue' }).click();
-await page.getByText(/Still needed: Secretary, Treasurer/).waitFor({ timeout: 15000 }).catch(() => failures.push('President and Vice President were not saved'));
+await page.getByText(/Still needed: Secretary, Treasurer/).waitFor({ timeout: 30000 }).catch(() => failures.push('President and Vice President were not saved'));
+await busyBox('after confirming the committee');
 await browser.close();
+console.log(`busy answers sent again quietly: ${busyAnswers}`);
 
 if (failures.length) {
     console.error('FAIL proposal committee\n' + failures.join('\n'));

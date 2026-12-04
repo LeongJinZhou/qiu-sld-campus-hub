@@ -6,6 +6,7 @@ import FormSection from '@/Components/forms/FormSection';
 import LockedField from '@/Components/forms/LockedField';
 import PhotoField from '@/Components/forms/PhotoField';
 import ProgressGauge from '@/Components/forms/ProgressGauge';
+import { fetchWhenFree } from '@/lib/busy';
 import Avatar from '@/Components/ui/Avatar';
 import Badge from '@/Components/ui/Badge';
 import Button from '@/Components/ui/Button';
@@ -206,7 +207,7 @@ export default function Proposal(props: ProposalProps) {
         if (!changed.length) return;
         setSaving('saving');
         try {
-            const res = await fetch(liveUrl, { method: 'PATCH', credentials: 'same-origin', headers: jsonHeaders(), body: JSON.stringify({ changes: Object.fromEntries(changed.map((k) => [k, JSON.parse(now[k] as string)])), revs: Object.fromEntries(changed.map((k) => [k, revs.current[k]])) }) });
+            const res = await fetchWhenFree(liveUrl, { method: 'PATCH', credentials: 'same-origin', headers: jsonHeaders(), body: JSON.stringify({ changes: Object.fromEntries(changed.map((k) => [k, JSON.parse(now[k] as string)])), revs: Object.fromEntries(changed.map((k) => [k, revs.current[k]])) }) });
             const body = (await res.json()) as { lastEdit?: LastEdit; errors?: Record<string, string[]>; conflicts?: string[]; data?: Record<string, unknown>; revs?: Record<string, string> };
             if (res.status === 409 && body.conflicts?.length) {
                 // Someone saved the same part first: show their version, keep the rest of this person's changes queued.
@@ -257,7 +258,7 @@ export default function Proposal(props: ProposalProps) {
         if (!editable) return;
         const pull = async (): Promise<void> => {
             if (document.hidden) return;
-            const res = await fetch(`${liveUrl}?section=${encodeURIComponent(mySection.current)}`, { credentials: 'same-origin', headers: { Accept: 'application/json' } }).catch(() => null);
+            const res = await fetchWhenFree(`${liveUrl}?section=${encodeURIComponent(mySection.current)}`, { credentials: 'same-origin', headers: { Accept: 'application/json' } }).catch(() => null);
             if (!res?.ok) return;
             const live = (await res.json()) as { status: string; data: Record<string, unknown>; revs: Record<string, string>; lastEdit: LastEdit; editors: Editor[]; committee: CommitteeRow[]; missingCommittee: string[] };
             setEditors(live.editors);

@@ -8,6 +8,13 @@ the annotated tag `vX.Y.Z` and the branch `release/vX.Y.Z` (`GITHUB_RELEASE=1` a
 ## Unreleased (2026-12-04)
 
 ### Fixed
+- **White "Campus Hub is busy. Please try again." box.** On Plesk the aihubdev gateway (`campus-cgi.cjs`) runs only 2
+  requests at once and refuses the rest at once with 503, before PHP starts (nothing is saved). The app now sends such
+  a request again after a short wait (about 20 seconds in all): every page visit, form post, autosave, person search
+  and photo upload (`resources/js/lib/busy.ts`), and full page loads through the offline helper (`public/sw.js`).
+  Other errors are never repeated. Browser test: `scripts/uat/proposal_committee.mjs` now fails on the busy box.
+  The lasting fix is on the gateway side: the newer `campus-cgi.cjs` in the aihubdev repo (8 at once, with a
+  waiting line) must be uploaded to the server.
 - **Person search spinner kept spinning** on the proposal committee when the box was emptied mid-search; a failed
   search now says so instead of spinning. A student ID typed without dashes (`202507008503`) finds `QIU-202507-008503`.
 
