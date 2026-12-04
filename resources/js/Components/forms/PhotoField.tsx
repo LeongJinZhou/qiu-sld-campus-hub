@@ -1,4 +1,5 @@
 import Icon from '@/Components/ui/Icon';
+import { fetchWhenFree } from '@/lib/busy';
 import { useState, type ChangeEvent } from 'react';
 
 interface PhotoFieldProps {
@@ -34,7 +35,7 @@ export default function PhotoField({ uploadUrl, imageBase, label, value, onChang
         const body = new FormData();
         body.append('image', file);
         try {
-            const res = await fetch(uploadUrl, {
+            const res = await fetchWhenFree(uploadUrl, {
                 method: 'POST',
                 credentials: 'same-origin',
                 headers: { Accept: 'application/json', 'X-XSRF-TOKEN': xsrf(), 'X-Requested-With': 'XMLHttpRequest' },
