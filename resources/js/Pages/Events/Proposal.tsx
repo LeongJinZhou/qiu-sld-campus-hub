@@ -6,7 +6,7 @@ import FormSection from '@/Components/forms/FormSection';
 import LockedField from '@/Components/forms/LockedField';
 import PhotoField from '@/Components/forms/PhotoField';
 import ProgressGauge from '@/Components/forms/ProgressGauge';
-import { fetchWhenFree } from '@/lib/busy';
+import { fetchWhenFree, isBusyAnswer } from '@/lib/busy';
 import Avatar from '@/Components/ui/Avatar';
 import Badge from '@/Components/ui/Badge';
 import Button from '@/Components/ui/Button';
@@ -200,14 +200,28 @@ export default function Proposal(props: ProposalProps) {
     useEffect(() => setCommitteeList(props.committee), [props.committee]);
     useEffect(() => setMissingList(props.missingCommittee), [props.missingCommittee]);
 
+    // One save at a time: a second save sent while the first is under way would carry the same old revisions and could
+    // undo newer typing. Changes made meanwhile are saved right after, from the latest text and revisions.
+    const saveRunning = useRef(false);
+    const saveAgain = useRef(false);
     const autosave = async (): Promise<void> => {
         if (!editable) return;
+        if (saveRunning.current) {
+            saveAgain.current = true;
+            return;
+        }
         const now = snapshotOf(strip(latest.current));
         const changed = Object.keys(now).filter((k) => now[k] !== base.current[k]);
         if (!changed.length) return;
         setSaving('saving');
+        saveRunning.current = true;
         try {
-            const res = await fetchWhenFree(liveUrl, { method: 'PATCH', credentials: 'same-origin', headers: jsonHeaders(), body: JSON.stringify({ changes: Object.fromEntries(changed.map((k) => [k, JSON.parse(now[k] as string)])), revs: Object.fromEntries(changed.map((k) => [k, revs.current[k]])) }) });
+            const res = await fetch(liveUrl, { method: 'PATCH', credentials: 'same-origin', headers: jsonHeaders(), body: JSON.stringify({ changes: Object.fromEntries(changed.map((k) => [k, JSON.parse(now[k] as string)])), revs: Object.fromEntries(changed.map((k) => [k, revs.current[k]])) }) });
+            if (res.status === 503 && isBusyAnswer(503, await res.clone().text())) {
+                // The host was busy: nothing was saved. Try again shortly with the latest text (never this old copy).
+                saveAgain.current = true;
+                return;
+            }
             const body = (await res.json()) as { lastEdit?: LastEdit; errors?: Record<string, string[]>; conflicts?: string[]; data?: Record<string, unknown>; revs?: Record<string, string> };
             if (res.status === 409 && body.conflicts?.length) {
                 // Someone saved the same part first: show their version, keep the rest of this person's changes queued.
@@ -235,6 +249,12 @@ export default function Proposal(props: ProposalProps) {
             setSaveError(null);
         } catch {
             setSaving('error');
+        } finally {
+            saveRunning.current = false;
+            if (saveAgain.current) {
+                saveAgain.current = false;
+                window.setTimeout(() => void autosave(), 1000);
+            }
         }
     };
     const dataJson = JSON.stringify(strip(d));

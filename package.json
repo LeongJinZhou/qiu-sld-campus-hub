@@ -24,7 +24,8 @@
     "dependencies": {
         "@fontsource-variable/geist": "^5.3.0",
         "@fontsource-variable/geist-mono": "^5.3.0",
-        "@inertiajs/react": "^3.9.1",
+        "@inertiajs/core": "3.9.1",
+        "@inertiajs/react": "3.9.1",
         "html5-qrcode": "^2.3.8",
         "react": "^19.3.1",
         "react-dom": "^19.3.1"

@@ -1,7 +1,7 @@
 import '../css/app.css';
 
 import PageErrorBoundary from '@/Components/PageErrorBoundary';
-import { requestWhenFree } from '@/lib/busy';
+import { BusyRetryHttpClient } from '@/lib/busyHttpClient';
 import { installMotion } from '@/lib/motion';
 import { url } from '@/lib/url';
 import { createInertiaApp, http, router } from '@inertiajs/react';
@@ -10,10 +10,9 @@ import { createRoot } from 'react-dom/client';
 
 const pages = import.meta.glob<{ default: ComponentType }>('./Pages/**/*.tsx');
 
-// A busy host (503 "Campus Hub is busy") gets every visit, form post and reload again after a short wait, so people
-// never see the white "busy" box (resources/js/lib/busy.ts).
-const inertiaClient = http.getClient();
-http.setClient({ request: (config) => requestWhenFree(() => inertiaClient.request(config)) });
+// A busy host (503 "Campus Hub is busy") gets visits, form posts and reloads again after a short wait, so people never
+// see the white "busy" box; a save that already worked is never sent twice (resources/js/lib/busy.ts).
+http.setClient(new BusyRetryHttpClient());
 
 createInertiaApp({
     title: (title) => (title ? `${title} · QIU SLD Campus Hub` : 'QIU SLD Campus Hub'),

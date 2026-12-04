@@ -11,8 +11,10 @@ the annotated tag `vX.Y.Z` and the branch `release/vX.Y.Z` (`GITHUB_RELEASE=1` a
 - **White "Campus Hub is busy. Please try again." box.** On Plesk the aihubdev gateway (`campus-cgi.cjs`) runs only 2
   requests at once and refuses the rest at once with 503, before PHP starts (nothing is saved). The app now sends such
   a request again after a short wait (about 20 seconds in all): every page visit, form post, autosave, person search
-  and photo upload (`resources/js/lib/busy.ts`), and full page loads through the offline helper (`public/sw.js`).
-  Other errors are never repeated. Browser test: `scripts/uat/proposal_committee.mjs` now fails on the busy box.
+  and photo upload (`resources/js/lib/busy.ts`, `busyHttpClient.ts`), and full page loads through the offline helper
+  (`public/sw.js`). Other errors are never repeated. A save is never sent twice: when the save worked and only the page
+  it leads to was busy, only that page is loaded again. Proposal autosave sends one save at a time and, after a busy
+  answer, saves again from the latest text. `@inertiajs/core` and `@inertiajs/react` are pinned to 3.9.1 (one copy). Browser test: `scripts/uat/proposal_committee.mjs` now fails on the busy box.
   The lasting fix is on the gateway side: the newer `campus-cgi.cjs` in the aihubdev repo (8 at once, with a
   waiting line) must be uploaded to the server.
 - **Person search spinner kept spinning** on the proposal committee when the box was emptied mid-search; a failed
