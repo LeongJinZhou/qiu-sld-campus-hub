@@ -39,28 +39,42 @@ const PersonPicker = forwardRef<PersonPickerHandle, PersonPickerProps>(function 
     const [picked, setPicked] = useState<Person | null>(null);
     const [open, setOpen] = useState(false);
     const [loading, setLoading] = useState(false);
+    const [failed, setFailed] = useState(false);
     const [active, setActive] = useState(0);
     const query = useDebounced(q, 250);
 
     useEffect(() => {
         if (picked || query.trim().length < 1) {
+            // Also stops a spinner left by a search that was still running when the box was emptied.
             setResults([]);
+            setLoading(false);
+            setFailed(false);
             return;
         }
         let cancelled = false;
         setLoading(true);
-        fetch(url(`/people/lookup?q=${encodeURIComponent(query.trim())}`), { headers: { Accept: 'application/json' } })
-            .then(async (res) => (res.ok ? ((await res.json()) as Person[]) : []))
+        setFailed(false);
+        fetch(url(`/people/lookup?q=${encodeURIComponent(query.trim())}`), { headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' })
+            .then(async (res) => {
+                if (!res.ok) throw new Error(String(res.status));
+                return (await res.json()) as Person[];
+            })
             .then((people) => {
                 if (cancelled) return;
                 setResults(people);
                 setActive(0);
                 setOpen(true);
             })
-            .catch(() => undefined)
+            .catch(() => {
+                if (cancelled) return;
+                setResults([]);
+                setFailed(true);
+                setOpen(true);
+            })
             .finally(() => !cancelled && setLoading(false));
         return () => {
             cancelled = true;
+            setLoading(false);
         };
     }, [query, picked]);
 
@@ -156,7 +170,11 @@ const PersonPicker = forwardRef<PersonPickerHandle, PersonPickerProps>(function 
                             </span>
                         </li>
                     ))}
-                    {!results.length && !loading && <li className="px-3 py-2 text-sm text-ink-muted">No active student matches.</li>}
+                    {!results.length && !loading && (
+                        <li className="px-3 py-2 text-sm text-ink-muted">
+                            {failed ? 'Search is not available right now. Wait a moment and type again.' : 'No student matches. Try part of the name (e.g. "hao") or the student ID.'}
+                        </li>
+                    )}
                 </ul>
             )}
             {error && <p className="text-xs text-danger">{error}</p>}
