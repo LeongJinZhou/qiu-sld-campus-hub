@@ -203,6 +203,24 @@ MySQL schema, tables, keys and an ER diagram: [docs/DATABASE.md](docs/DATABASE.m
   packages, clean-install SQL, no demo data). Steps: [docs/DEPLOY_PLESK.md](docs/DEPLOY_PLESK.md).
 - **Render / any Docker host**: the repository `Dockerfile` (includes LibreOffice and python-pptx).
 
+### Live: Plesk at `https://aihubdev.qiu.edu.my/campus-hub/`
+
+The live copy runs in a subfolder behind the AI Hub router (aihubdev `campus-cgi.cjs`), with no terminal and no cron.
+
+- **Updating:** upload the new ZIP over the site and keep the server's own `.env` and `storage/`. Cached config and
+  routes older than the uploaded files are dropped by themselves. If **SLD Admin → Student records sync** shows
+  **Update database**, press it once (Super Admin; it runs waiting migrations).
+- **No cron:** after each page visit the app sends waiting emails and runs due scheduled tasks
+  (`WORK_AFTER_RESPONSE=true`). Nothing needs a scheduled task.
+- **People:** students and staff come from the QIU Directory Hub (`DIRECTORY_LINK` in `.env`), only when the Super Admin
+  presses **Refresh from directory**. There is no timed sync. Someone on the staff list signs in as staff only.
+- **Email:** set `GMAIL_APP_PASSWORD` in `.env`; **SLD Admin → Email** shows the status and sends a test email.
+- **"Campus Hub is busy":** the router runs only a few PHP requests at once and refuses the rest with HTTP 503
+  before PHP starts. The app quietly sends such a request again (about 20 seconds in all), never a save that already
+  worked. The lasting fix is the newer `campus-cgi.cjs` in the aihubdev repo (8 at once, with a waiting line).
+- **Club committee first:** a club's documents cannot be submitted until its President, Vice President, Secretary and
+  Treasurer for the session are assigned (club page → **Assign**, SLD Admin).
+
 Starting account on a clean install: Super Admin `ai@qiu.edu.my`, who adds SLD officers (Admin) under
 **SLD Admin → Admins & roles**. Only a Super Admin can grant Super Admin.
 
